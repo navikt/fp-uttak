@@ -199,6 +199,19 @@ public final class OppgittPeriode extends LukketPeriode {
             tidligstMottattDato, null, null, dokumentasjonVurdering);
     }
 
+    public static OppgittPeriode forGradertOverføring(Stønadskontotype stønadskontotype,
+                                                      LocalDate fom,
+                                                      LocalDate tom,
+                                                      OverføringÅrsak overføringÅrsak,
+                                                      BigDecimal arbeidsprosent,
+                                                      Set<AktivitetIdentifikator> gradertAktiviteter,
+                                                      LocalDate senestMottattDato,
+                                                      LocalDate tidligstMottattDato,
+                                                      DokumentasjonVurdering dokumentasjonVurdering) {
+        return new OppgittPeriode(stønadskontotype, fom, tom, false, arbeidsprosent, gradertAktiviteter, overføringÅrsak, null, false, null, null,
+            senestMottattDato, tidligstMottattDato, null, null, dokumentasjonVurdering);
+    }
+
     public static OppgittPeriode forOpphold(LocalDate fom,
                                             LocalDate tom,
                                             OppholdÅrsak oppholdÅrsak,
