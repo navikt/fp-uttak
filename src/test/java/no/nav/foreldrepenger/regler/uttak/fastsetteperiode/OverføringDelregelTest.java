@@ -267,7 +267,7 @@ class OverføringDelregelTest {
     }
 
     @Test
-    void UT1365_mor_gradert_overføring_sykdom_innenfor_6_uker_etter_fødsel_gir_avslått_gradering() {
+    void UT1366_mor_gradert_overføring_sykdom_innenfor_6_uker_etter_fødsel_gir_avslått_gradering() {
         assertMorGradertOverføringInnenfor6Uker(SYKDOM_ELLER_SKADE, SYKDOM_ANNEN_FORELDER_GODKJENT, InnvilgetÅrsak.OVERFØRING_ANNEN_PART_SYKDOM_SKADE);
     }
 
