@@ -276,6 +276,16 @@ class OverføringDelregelTest {
         assertMorGradertOverføringInnenfor6Uker(INNLEGGELSE, INNLEGGELSE_ANNEN_FORELDER_GODKJENT, InnvilgetÅrsak.OVERFØRING_ANNEN_PART_INNLAGT);
     }
 
+    @Test
+    void UT1368_mor_gradert_overføring_aleneomsorg_innenfor_6_uker_etter_fødsel_gir_avslått_gradering() {
+        assertMorGradertOverføringInnenfor6Uker(ALENEOMSORG, ER_ALENEOMSORG_GODKJENT, InnvilgetÅrsak.OVERFØRING_ALENEOMSORG);
+    }
+
+    @Test
+    void UT1370_mor_gradert_overføring_ikke_rett_innenfor_6_uker_etter_fødsel_gir_avslått_gradering() {
+        assertMorGradertOverføringInnenfor6Uker(ANNEN_FORELDER_IKKE_RETT, ER_BARE_SØKER_RETT_GODKJENT, InnvilgetÅrsak.OVERFØRING_ANNEN_PART_IKKE_RETT);
+    }
+
     @ParameterizedTest
     @MethodSource("gradertOverføring")
     void gradert_overføring_uten_dokumentert_grunn_avslås_som_før(OverføringÅrsak årsak, DokumentasjonVurdering ignorert) {
@@ -287,8 +297,12 @@ class OverføringDelregelTest {
         var regelresultat = kjørRegel(søknadsperiode, grunnlag);
 
         assertThat(regelresultat.oppfylt()).isFalse();
-        assertThat(regelresultat.getAvklaringÅrsak()).isEqualTo(
-            årsak == INNLEGGELSE ? IkkeOppfyltÅrsak.DEN_ANDRE_PART_INNLEGGELSE_IKKE_OPPFYLT : IkkeOppfyltÅrsak.DEN_ANDRE_PART_SYK_SKADET_IKKE_OPPFYLT);
+        assertThat(regelresultat.getAvklaringÅrsak()).isEqualTo(switch (årsak) {
+            case INNLEGGELSE -> IkkeOppfyltÅrsak.DEN_ANDRE_PART_INNLEGGELSE_IKKE_OPPFYLT;
+            case SYKDOM_ELLER_SKADE -> IkkeOppfyltÅrsak.DEN_ANDRE_PART_SYK_SKADET_IKKE_OPPFYLT;
+            case ALENEOMSORG -> IkkeOppfyltÅrsak.ALENEOMSORG_IKKE_OPPFYLT;
+            case ANNEN_FORELDER_IKKE_RETT -> IkkeOppfyltÅrsak.DEN_ANDRE_PART_IKKE_RETT_IKKE_OPPFYLT;
+        });
     }
 
     private void assertMorGradertOverføringInnenfor6Uker(OverføringÅrsak årsak, DokumentasjonVurdering vurdering, InnvilgetÅrsak forventetÅrsak) {
@@ -305,7 +319,9 @@ class OverføringDelregelTest {
 
     private static Stream<Arguments> gradertOverføring() {
         return Stream.of(Arguments.of(SYKDOM_ELLER_SKADE, SYKDOM_ANNEN_FORELDER_GODKJENT),
-            Arguments.of(INNLEGGELSE, INNLEGGELSE_ANNEN_FORELDER_GODKJENT));
+            Arguments.of(INNLEGGELSE, INNLEGGELSE_ANNEN_FORELDER_GODKJENT),
+            Arguments.of(ALENEOMSORG, ER_ALENEOMSORG_GODKJENT),
+            Arguments.of(ANNEN_FORELDER_IKKE_RETT, ER_BARE_SØKER_RETT_GODKJENT));
     }
 
     private static OppgittPeriode gradertOverføringsperiode(Stønadskontotype stønadskontotype,

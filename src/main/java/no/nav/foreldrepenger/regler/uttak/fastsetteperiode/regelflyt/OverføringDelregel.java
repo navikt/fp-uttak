@@ -24,7 +24,7 @@ import no.nav.fpsak.nare.specification.Specification;
  * <p>
  * Utfall INNVILGET:<br>
  * - Perioden er avklart at har gyldig grunn for overføring.<br>
- * - Ved overføring pga sykdom/skade eller innleggelse kan perioden graderes (§ 14-12 tredje ledd jf. § 14-16).
+ * - Perioden kan graderes uansett overføringsårsak (§ 14-16).
  *   Mor kan ikke gradere i ukene etter fødsel som er forbeholdt henne (§ 14-16 andre ledd).<br>
  * <p>
  */
@@ -86,7 +86,10 @@ public class OverføringDelregel implements RuleService<FastsettePeriodeGrunnlag
     private Specification<FastsettePeriodeGrunnlag> sjekkOmOverføringPgaAleneomsorgEllerIkkeRett() {
         return rs.hvisRegel(SjekkOmOverføringPgaAleneomsorg.ID,
                 "Er det søkt om overføring som følge av aleneomsorg eller annen forelder ikke har rett?")
-            .hvis(new SjekkOmOverføringPgaAleneomsorg(), Oppfylt.opprett("UT1174", InnvilgetÅrsak.OVERFØRING_ALENEOMSORG, true))
-            .ellers(Oppfylt.opprett("UT1175", InnvilgetÅrsak.OVERFØRING_ANNEN_PART_IKKE_RETT, true));
+            .hvis(new SjekkOmOverføringPgaAleneomsorg(),
+                sjekkOmGradertOverføring(Oppfylt.opprett("UT1174", InnvilgetÅrsak.OVERFØRING_ALENEOMSORG, true), "UT1367", "UT1368",
+                    InnvilgetÅrsak.OVERFØRING_ALENEOMSORG))
+            .ellers(sjekkOmGradertOverføring(Oppfylt.opprett("UT1175", InnvilgetÅrsak.OVERFØRING_ANNEN_PART_IKKE_RETT, true), "UT1369", "UT1370",
+                InnvilgetÅrsak.OVERFØRING_ANNEN_PART_IKKE_RETT));
     }
 }
