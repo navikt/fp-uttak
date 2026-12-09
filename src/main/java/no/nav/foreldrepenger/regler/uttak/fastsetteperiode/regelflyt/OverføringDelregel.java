@@ -5,10 +5,6 @@ import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmGr
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmOverføringPgaAleneomsorg;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmOverføringPgaInnleggelse;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmOverføringPgaSykdomSkade;
-import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmPeriodenInnenforUkerReservertMor;
-import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmSøkerErMor;
-import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmSøknadGjelderTerminEllerFødsel;
-import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.utfall.GraderingIkkeInnvilgetÅrsak;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.utfall.InnvilgetÅrsak;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.utfall.Oppfylt;
 import no.nav.fpsak.nare.RuleService;
@@ -24,8 +20,7 @@ import no.nav.fpsak.nare.specification.Specification;
  * <p>
  * Utfall INNVILGET:<br>
  * - Perioden er avklart at har gyldig grunn for overføring.<br>
- * - Perioden kan graderes uansett overføringsårsak (§ 14-16).
- *   Mor kan ikke gradere i ukene etter fødsel som er forbeholdt henne (§ 14-16 andre ledd).<br>
+ * - Perioden kan graderes uansett overføringsårsak (§ 14-12, jf. § 14-16).<br>
  * <p>
  */
 
@@ -43,74 +38,26 @@ public class OverføringDelregel implements RuleService<FastsettePeriodeGrunnlag
     @Override
     public Specification<FastsettePeriodeGrunnlag> getSpecification() {
         return rs.hvisRegel(SjekkOmGradertPeriode.ID, SjekkOmGradertPeriode.BESKRIVELSE)
-            .hvis(new SjekkOmGradertPeriode(), sjekkOmSøkerErMor())
-            .ellers(sjekkOmOverføringPgaInnleggelse(OverføringDelregel::ikkeGradertOverføring));
+            .hvis(new SjekkOmGradertPeriode(), Oppfylt.opprett("UT1363", InnvilgetÅrsak.GRADERING_KVOTE_ELLER_OVERFØRT_KVOTE, true))
+            .ellers(sjekkOmOverføringPgaInnleggelse());
     }
 
-    private Specification<FastsettePeriodeGrunnlag> sjekkOmSøkerErMor() {
-        var gradertInnvilget = Oppfylt.opprett("UT1363", InnvilgetÅrsak.GRADERING_KVOTE_ELLER_OVERFØRT_KVOTE, true);
-
-        var innenforUkerReservertMor = rs.hvisRegel(SjekkOmPeriodenInnenforUkerReservertMor.ID,
-                "Er perioden innenfor ukene etter fødsel som er forbeholdt mor?")
-            .hvis(new SjekkOmPeriodenInnenforUkerReservertMor(), sjekkOmOverføringPgaInnleggelse(OverføringDelregel::graderingAvslått))
-            .ellers(gradertInnvilget);
-
-        var gjelderFødsel = rs.hvisRegel(SjekkOmSøknadGjelderTerminEllerFødsel.ID, SjekkOmSøknadGjelderTerminEllerFødsel.BESKRIVELSE)
-            .hvis(new SjekkOmSøknadGjelderTerminEllerFødsel(), innenforUkerReservertMor)
-            .ellers(gradertInnvilget);
-
-        return rs.hvisRegel(SjekkOmSøkerErMor.ID, SjekkOmSøkerErMor.BESKRIVELSE)
-            .hvis(new SjekkOmSøkerErMor(), gjelderFødsel)
-            .ellers(gradertInnvilget);
-    }
-
-    private Specification<FastsettePeriodeGrunnlag> sjekkOmOverføringPgaInnleggelse(Utfall utfall) {
+    private Specification<FastsettePeriodeGrunnlag> sjekkOmOverføringPgaInnleggelse() {
         return rs.hvisRegel(SjekkOmOverføringPgaInnleggelse.ID, "Er det søkt om overføring som følge av innleggelse på institusjon?")
-            .hvis(new SjekkOmOverføringPgaInnleggelse(), utfall.lag(Overføring.INNLEGGELSE))
-            .ellers(sjekkOmOverføringPgaSykdomSkade(utfall));
+            .hvis(new SjekkOmOverføringPgaInnleggelse(), Oppfylt.opprett("UT1173", InnvilgetÅrsak.OVERFØRING_ANNEN_PART_INNLAGT, true))
+            .ellers(sjekkOmOverføringPgaSykdomSkade());
     }
 
-    private Specification<FastsettePeriodeGrunnlag> sjekkOmOverføringPgaSykdomSkade(Utfall utfall) {
+    private Specification<FastsettePeriodeGrunnlag> sjekkOmOverføringPgaSykdomSkade() {
         return rs.hvisRegel(SjekkOmOverføringPgaSykdomSkade.ID, "Er det søkt om overføring som følge av sykdom/skade?")
-            .hvis(new SjekkOmOverføringPgaSykdomSkade(), utfall.lag(Overføring.SYKDOM_SKADE))
-            .ellers(sjekkOmOverføringPgaAleneomsorgEllerIkkeRett(utfall));
+            .hvis(new SjekkOmOverføringPgaSykdomSkade(), Oppfylt.opprett("UT1172", InnvilgetÅrsak.OVERFØRING_ANNEN_PART_SYKDOM_SKADE, true))
+            .ellers(sjekkOmOverføringPgaAleneomsorgEllerIkkeRett());
     }
 
-    private Specification<FastsettePeriodeGrunnlag> sjekkOmOverføringPgaAleneomsorgEllerIkkeRett(Utfall utfall) {
+    private Specification<FastsettePeriodeGrunnlag> sjekkOmOverføringPgaAleneomsorgEllerIkkeRett() {
         return rs.hvisRegel(SjekkOmOverføringPgaAleneomsorg.ID,
                 "Er det søkt om overføring som følge av aleneomsorg eller annen forelder ikke har rett?")
-            .hvis(new SjekkOmOverføringPgaAleneomsorg(), utfall.lag(Overføring.ALENEOMSORG))
-            .ellers(utfall.lag(Overføring.IKKE_RETT));
-    }
-
-    private static Specification<FastsettePeriodeGrunnlag> ikkeGradertOverføring(Overføring overføring) {
-        return Oppfylt.opprett(overføring.idIkkeGradert, overføring.innvilgetÅrsak, true);
-    }
-
-    private static Specification<FastsettePeriodeGrunnlag> graderingAvslått(Overføring overføring) {
-        return Oppfylt.opprettMedAvslåttGradering(overføring.idGraderingAvslått, overføring.innvilgetÅrsak,
-            GraderingIkkeInnvilgetÅrsak.AVSLAG_PGA_FOR_TIDLIG_GRADERING, true);
-    }
-
-    @FunctionalInterface
-    private interface Utfall {
-        Specification<FastsettePeriodeGrunnlag> lag(Overføring overføring);
-    }
-
-    private enum Overføring {
-        INNLEGGELSE("UT1173", "UT1364", InnvilgetÅrsak.OVERFØRING_ANNEN_PART_INNLAGT),
-        SYKDOM_SKADE("UT1172", "UT1365", InnvilgetÅrsak.OVERFØRING_ANNEN_PART_SYKDOM_SKADE),
-        ALENEOMSORG("UT1174", "UT1366", InnvilgetÅrsak.OVERFØRING_ALENEOMSORG),
-        IKKE_RETT("UT1175", "UT1367", InnvilgetÅrsak.OVERFØRING_ANNEN_PART_IKKE_RETT);
-
-        private final String idIkkeGradert;
-        private final String idGraderingAvslått;
-        private final InnvilgetÅrsak innvilgetÅrsak;
-
-        Overføring(String idIkkeGradert, String idGraderingAvslått, InnvilgetÅrsak innvilgetÅrsak) {
-            this.idIkkeGradert = idIkkeGradert;
-            this.idGraderingAvslått = idGraderingAvslått;
-            this.innvilgetÅrsak = innvilgetÅrsak;
-        }
+            .hvis(new SjekkOmOverføringPgaAleneomsorg(), Oppfylt.opprett("UT1174", InnvilgetÅrsak.OVERFØRING_ALENEOMSORG, true))
+            .ellers(Oppfylt.opprett("UT1175", InnvilgetÅrsak.OVERFØRING_ANNEN_PART_IKKE_RETT, true));
     }
 }

@@ -39,7 +39,7 @@ import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.Overføring�
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.Periode;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.Stønadskontotype;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.Utbetalingsgrad;
-import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.utfall.GraderingIkkeInnvilgetÅrsak;
+import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.UttakPeriode;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.utfall.IkkeOppfyltÅrsak;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.utfall.InnvilgetÅrsak;
 
@@ -114,36 +114,36 @@ class OverføringOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
         var resultat = fastsettPerioder(grunnlag);
 
         assertThat(resultat).hasSize(1);
-        var periode = resultat.getFirst().uttakPeriode();
-        assertThat(periode.getPerioderesultattype()).isEqualTo(INNVILGET);
-        assertThat(periode.getPeriodeResultatÅrsak()).isEqualTo(InnvilgetÅrsak.GRADERING_KVOTE_ELLER_OVERFØRT_KVOTE);
-        assertThat(periode.getOverføringÅrsak()).isEqualTo(årsak);
-        assertThat(periode.erGraderingInnvilget()).isTrue();
-        assertThat(periode.getUtbetalingsgrad(ARBEIDSFORHOLD_1)).isEqualTo(new Utbetalingsgrad(60));
-        assertThat(periode.getTrekkdager(ARBEIDSFORHOLD_1)).isEqualTo(new Trekkdager(6));
+        assertGradertOverføringInnvilget(resultat.getFirst().uttakPeriode(), årsak);
     }
 
-    @ParameterizedTest
-    @MethodSource("overføringÅrsaker")
-    void mor_gradert_overføring_av_fedrekvote_innenfor_6_uker_etter_fødsel_innvilges_med_avslått_gradering(OverføringÅrsak årsak,
-                                                                                                         DokumentasjonVurdering vurdering) {
+    @Test
+    void far_gradert_overføring_av_mødrekvote_innenfor_6_uker_etter_fødsel_innvilges_med_gradering() {
+        var fødselsdato = LocalDate.of(2020, 1, 21);
+        var fom = fødselsdato.plusWeeks(3);
+        var overføring = gradertOverføring(MØDREKVOTE, fom, fom.plusWeeks(2).minusDays(1), SYKDOM_ELLER_SKADE, SYKDOM_ANNEN_FORELDER_GODKJENT);
+        var grunnlag = basicGrunnlagFar(fødselsdato).søknad(søknad(FØDSEL, overføring));
+
+        var resultat = fastsettPerioder(grunnlag);
+
+        assertThat(resultat).hasSize(1);
+        assertGradertOverføringInnvilget(resultat.getFirst().uttakPeriode(), SYKDOM_ELLER_SKADE);
+    }
+
+    @Test
+    void mor_gradert_overføring_av_fedrekvote_innenfor_6_uker_etter_fødsel_innvilges_med_gradering() {
         var fødselsdato = LocalDate.of(2020, 1, 21);
         var mødrekvoteFør = oppgittPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(3).minusDays(1));
-        var overføring = gradertOverføring(FEDREKVOTE, fødselsdato.plusWeeks(3), fødselsdato.plusWeeks(4).minusDays(1), årsak, vurdering);
-        var mødrekvoteEtter = oppgittPeriode(MØDREKVOTE, fødselsdato.plusWeeks(4), fødselsdato.plusWeeks(6).minusDays(1));
+        var overføring = gradertOverføring(FEDREKVOTE, fødselsdato.plusWeeks(3), fødselsdato.plusWeeks(5).minusDays(1), INNLEGGELSE,
+            INNLEGGELSE_ANNEN_FORELDER_GODKJENT);
+        var mødrekvoteEtter = oppgittPeriode(MØDREKVOTE, fødselsdato.plusWeeks(5), fødselsdato.plusWeeks(6).minusDays(1));
         var grunnlag = basicGrunnlagMor(fødselsdato).søknad(søknad(FØDSEL, mødrekvoteFør, overføring, mødrekvoteEtter));
 
         var resultat = fastsettPerioder(grunnlag);
 
         assertThat(resultat).hasSize(3);
-        var periode = resultat.get(1).uttakPeriode();
-        assertThat(periode.getStønadskontotype()).isEqualTo(FEDREKVOTE);
-        assertThat(periode.getPerioderesultattype()).isEqualTo(INNVILGET);
-        assertThat(periode.getPeriodeResultatÅrsak()).isEqualTo(forventetInnvilgetÅrsak(årsak));
-        assertThat(periode.getOverføringÅrsak()).isEqualTo(årsak);
-        assertThat(periode.erGraderingInnvilget()).isFalse();
-        assertThat(periode.getGraderingIkkeInnvilgetÅrsak()).isEqualTo(GraderingIkkeInnvilgetÅrsak.AVSLAG_PGA_FOR_TIDLIG_GRADERING);
-        assertThat(periode.getTrekkdager(ARBEIDSFORHOLD_1)).isEqualTo(new Trekkdager(5));
+        assertThat(resultat.get(1).uttakPeriode().getStønadskontotype()).isEqualTo(FEDREKVOTE);
+        assertGradertOverføringInnvilget(resultat.get(1).uttakPeriode(), INNLEGGELSE);
     }
 
     @Test
@@ -157,13 +157,7 @@ class OverføringOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
         var resultat = fastsettPerioder(grunnlag);
 
         assertThat(resultat).hasSize(2);
-        var periode = resultat.get(1).uttakPeriode();
-        assertThat(periode.getPerioderesultattype()).isEqualTo(INNVILGET);
-        assertThat(periode.getPeriodeResultatÅrsak()).isEqualTo(InnvilgetÅrsak.GRADERING_KVOTE_ELLER_OVERFØRT_KVOTE);
-        assertThat(periode.getOverføringÅrsak()).isEqualTo(SYKDOM_ELLER_SKADE);
-        assertThat(periode.erGraderingInnvilget()).isTrue();
-        assertThat(periode.getUtbetalingsgrad(ARBEIDSFORHOLD_1)).isEqualTo(new Utbetalingsgrad(60));
-        assertThat(periode.getTrekkdager(ARBEIDSFORHOLD_1)).isEqualTo(new Trekkdager(6));
+        assertGradertOverføringInnvilget(resultat.get(1).uttakPeriode(), SYKDOM_ELLER_SKADE);
     }
 
     private static Stream<Arguments> overføringÅrsaker() {
@@ -173,13 +167,13 @@ class OverføringOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
             Arguments.of(ANNEN_FORELDER_IKKE_RETT, ER_BARE_SØKER_RETT_GODKJENT));
     }
 
-    private static InnvilgetÅrsak forventetInnvilgetÅrsak(OverføringÅrsak årsak) {
-        return switch (årsak) {
-            case INNLEGGELSE -> InnvilgetÅrsak.OVERFØRING_ANNEN_PART_INNLAGT;
-            case SYKDOM_ELLER_SKADE -> InnvilgetÅrsak.OVERFØRING_ANNEN_PART_SYKDOM_SKADE;
-            case ALENEOMSORG -> InnvilgetÅrsak.OVERFØRING_ALENEOMSORG;
-            case ANNEN_FORELDER_IKKE_RETT -> InnvilgetÅrsak.OVERFØRING_ANNEN_PART_IKKE_RETT;
-        };
+    private static void assertGradertOverføringInnvilget(UttakPeriode periode, OverføringÅrsak årsak) {
+        assertThat(periode.getPerioderesultattype()).isEqualTo(INNVILGET);
+        assertThat(periode.getPeriodeResultatÅrsak()).isEqualTo(InnvilgetÅrsak.GRADERING_KVOTE_ELLER_OVERFØRT_KVOTE);
+        assertThat(periode.getOverføringÅrsak()).isEqualTo(årsak);
+        assertThat(periode.erGraderingInnvilget()).isTrue();
+        assertThat(periode.getUtbetalingsgrad(ARBEIDSFORHOLD_1)).isEqualTo(new Utbetalingsgrad(60));
+        assertThat(periode.getTrekkdager(ARBEIDSFORHOLD_1)).isEqualTo(new Trekkdager(6));
     }
 
     private static OppgittPeriode gradertOverføring(Stønadskontotype stønadskontotype,
