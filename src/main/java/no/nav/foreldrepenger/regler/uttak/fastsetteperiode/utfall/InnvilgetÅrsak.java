@@ -18,6 +18,7 @@ public enum InnvilgetÅrsak implements PeriodeResultatÅrsak {
     FORELDREPENGER_KUN_FAR_HAR_RETT_UTEN_AKTIVITETSKRAV(2036, "Innvilget foreldrepenger, kun far har rett - dager uten aktivitetskrav"),
     FORELDREPENGER_FELLESPERIODE_TIL_FAR(2037, "Innvilget fellesperiode til far"),
     MSP_INNVILGET(2039, "Innvilger msp første 6 ukene"),
+    GRADERING_OVERFØRT_KVOTE_ALENEOMSORG(2040, "Gradering av overført kvote ved aleneomsorg"),
 
     // Overføring årsaker
     OVERFØRING_ANNEN_PART_IKKE_RETT(2020, "Overføring - annen part ikke rett"),

@@ -160,6 +160,20 @@ class OverføringOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
         assertGradertOverføringInnvilget(resultat.get(1).uttakPeriode(), SYKDOM_ELLER_SKADE);
     }
 
+    @Test
+    void mor_gradert_overføring_av_fedrekvote_pga_aleneomsorg_innvilges_med_egen_årsak() {
+        var fødselsdato = LocalDate.of(2020, 1, 21);
+        var mødrekvote = oppgittPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1));
+        var overføring = gradertOverføring(FEDREKVOTE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1), ALENEOMSORG,
+            ER_ALENEOMSORG_GODKJENT);
+        var grunnlag = basicGrunnlagMor(fødselsdato).søknad(søknad(FØDSEL, mødrekvote, overføring));
+
+        var resultat = fastsettPerioder(grunnlag);
+
+        assertThat(resultat).hasSize(2);
+        assertGradertOverføringInnvilget(resultat.get(1).uttakPeriode(), ALENEOMSORG);
+    }
+
     private static Stream<Arguments> overføringÅrsaker() {
         return Stream.of(Arguments.of(INNLEGGELSE, INNLEGGELSE_ANNEN_FORELDER_GODKJENT),
             Arguments.of(SYKDOM_ELLER_SKADE, SYKDOM_ANNEN_FORELDER_GODKJENT),
@@ -169,7 +183,8 @@ class OverføringOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
 
     private static void assertGradertOverføringInnvilget(UttakPeriode periode, OverføringÅrsak årsak) {
         assertThat(periode.getPerioderesultattype()).isEqualTo(INNVILGET);
-        assertThat(periode.getPeriodeResultatÅrsak()).isEqualTo(InnvilgetÅrsak.GRADERING_KVOTE_ELLER_OVERFØRT_KVOTE);
+        assertThat(periode.getPeriodeResultatÅrsak()).isEqualTo(
+            årsak == ALENEOMSORG ? InnvilgetÅrsak.GRADERING_OVERFØRT_KVOTE_ALENEOMSORG : InnvilgetÅrsak.GRADERING_KVOTE_ELLER_OVERFØRT_KVOTE);
         assertThat(periode.getOverføringÅrsak()).isEqualTo(årsak);
         assertThat(periode.erGraderingInnvilget()).isTrue();
         assertThat(periode.getUtbetalingsgrad(ARBEIDSFORHOLD_1)).isEqualTo(new Utbetalingsgrad(60));
