@@ -1,6 +1,7 @@
 package no.nav.foreldrepenger.regler.uttak.fastsetteperiode.regelflyt;
 
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.FastsettePeriodeGrunnlag;
+import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmGradertPeriode;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmOverføringPgaAleneomsorg;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmOverføringPgaInnleggelse;
 import no.nav.foreldrepenger.regler.uttak.fastsetteperiode.betingelser.SjekkOmOverføringPgaSykdomSkade;
@@ -19,6 +20,7 @@ import no.nav.fpsak.nare.specification.Specification;
  * <p>
  * Utfall INNVILGET:<br>
  * - Perioden er avklart at har gyldig grunn for overføring.<br>
+ * - Perioden kan graderes uansett overføringsårsak (§ 14-12, jf. § 14-16). Ved aleneomsorg brukes egen årsak (§ 14-12, § 14-15, jf. § 14-16).<br>
  * <p>
  */
 
@@ -35,6 +37,18 @@ public class OverføringDelregel implements RuleService<FastsettePeriodeGrunnlag
 
     @Override
     public Specification<FastsettePeriodeGrunnlag> getSpecification() {
+        return rs.hvisRegel(SjekkOmGradertPeriode.ID, SjekkOmGradertPeriode.BESKRIVELSE)
+            .hvis(new SjekkOmGradertPeriode(), sjekkOmGradertOverføringPgaAleneomsorg())
+            .ellers(sjekkOmOverføringPgaInnleggelse());
+    }
+
+    private Specification<FastsettePeriodeGrunnlag> sjekkOmGradertOverføringPgaAleneomsorg() {
+        return rs.hvisRegel(SjekkOmOverføringPgaAleneomsorg.ID, "Er det søkt om overføring som følge av aleneomsorg?")
+            .hvis(new SjekkOmOverføringPgaAleneomsorg(), Oppfylt.opprett("UT1364", InnvilgetÅrsak.GRADERING_OVERFØRT_KVOTE_ALENEOMSORG, true))
+            .ellers(Oppfylt.opprett("UT1363", InnvilgetÅrsak.GRADERING_KVOTE_ELLER_OVERFØRT_KVOTE, true));
+    }
+
+    private Specification<FastsettePeriodeGrunnlag> sjekkOmOverføringPgaInnleggelse() {
         return rs.hvisRegel(SjekkOmOverføringPgaInnleggelse.ID, "Er det søkt om overføring som følge av innleggelse på institusjon?")
             .hvis(new SjekkOmOverføringPgaInnleggelse(), Oppfylt.opprett("UT1173", InnvilgetÅrsak.OVERFØRING_ANNEN_PART_INNLAGT, true))
             .ellers(sjekkOmOverføringPgaSykdomSkade());

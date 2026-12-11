@@ -24,6 +24,7 @@ public enum InnvilgetÅrsak implements PeriodeResultatÅrsak {
     OVERFØRING_ANNEN_PART_SYKDOM_SKADE(2021, "Overføring - annen part sykdom/skade"),
     OVERFØRING_ANNEN_PART_INNLAGT(2022, "Overføring - annen part innlagt"),
     OVERFØRING_ALENEOMSORG(2023, "Overføring - aleneomsorg"),
+    GRADERING_OVERFØRT_KVOTE_ALENEOMSORG(2040, "Gradering av overført kvote ved aleneomsorg"),
 
     //Utsettelse årsaker
     UTSETTELSE_GYLDIG_PGA_FERIE(2010, "Utsettelse pga ferie"),
