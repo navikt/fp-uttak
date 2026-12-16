@@ -106,7 +106,7 @@ class ForeldrepengerFørFødselDelregelTest {
     }
 
     private OppgittPeriode manglendeSøktPeriode(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
-        return OppgittPeriode.manglendeSøkt(stønadskontotype, fom, tom).build();
+        return OppgittPeriode.manglendeSøkt(stønadskontotype, fom, tom);
     }
 
     private Konto.Builder konto(Stønadskontotype stønadskontotype, int trekkdager) {

@@ -24,7 +24,7 @@ public final class OppgittPeriode extends LukketPeriode {
     private final DokumentasjonVurdering dokumentasjonVurdering; // Satt hvis saksbehandler har vurdert
     private Set<AktivitetIdentifikator> aktiviteter = Set.of();
 
-    private OppgittPeriode(Builder builder) {
+    private OppgittPeriode(Builder<?> builder) {
         super(builder.fom, builder.tom);
         this.stønadskontotype = builder.stønadskontotype;
         this.arbeidsprosent = builder.arbeidsprosent;
@@ -42,46 +42,50 @@ public final class OppgittPeriode extends LukketPeriode {
         this.dokumentasjonVurdering = builder.dokumentasjonVurdering;
     }
 
+    private OppgittPeriode(OppgittPeriode fra, LocalDate fom, LocalDate tom) {
+        super(fom, tom);
+        this.stønadskontotype = fra.stønadskontotype;
+        this.arbeidsprosent = fra.arbeidsprosent;
+        this.gradertAktiviteter = fra.gradertAktiviteter;
+        this.overføringÅrsak = fra.overføringÅrsak;
+        this.flerbarnsdager = fra.flerbarnsdager;
+        this.samtidigUttaksprosent = fra.samtidigUttaksprosent;
+        this.utsettelseÅrsak = fra.utsettelseÅrsak;
+        this.oppholdÅrsak = fra.oppholdÅrsak;
+        this.manglendeSøktPeriode = fra.manglendeSøktPeriode;
+        this.senestMottattDato = fra.senestMottattDato;
+        this.tidligstMottattDato = fra.tidligstMottattDato;
+        this.morsAktivitet = fra.morsAktivitet;
+        this.morsStillingsprosent = fra.morsStillingsprosent;
+        this.dokumentasjonVurdering = fra.dokumentasjonVurdering;
+        this.aktiviteter = fra.aktiviteter;
+    }
+
     public static UttakBuilder vanligPeriode(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
-        var builder = new Builder(fom, tom);
-        builder.stønadskontotype = Objects.requireNonNull(stønadskontotype, "stønadskontotype");
-        return builder;
+        return new UttakBuilder(stønadskontotype, fom, tom);
     }
 
     public static UtsettelseBuilder utsettelse(LocalDate fom, LocalDate tom, UtsettelseÅrsak utsettelseÅrsak) {
-        var builder = new Builder(fom, tom);
-        builder.utsettelseÅrsak = Objects.requireNonNull(utsettelseÅrsak, "utsettelseÅrsak");
-        return builder;
+        return new UtsettelseBuilder(fom, tom, utsettelseÅrsak);
     }
 
     public static OverføringBuilder overføring(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom, OverføringÅrsak overføringÅrsak) {
-        var builder = new Builder(fom, tom);
-        builder.stønadskontotype = Objects.requireNonNull(stønadskontotype, "stønadskontotype");
-        builder.overføringÅrsak = Objects.requireNonNull(overføringÅrsak, "overføringÅrsak");
-        return builder;
+        return new OverføringBuilder(stønadskontotype, fom, tom, overføringÅrsak);
     }
 
     public static OppholdBuilder opphold(LocalDate fom, LocalDate tom, OppholdÅrsak oppholdÅrsak) {
-        var builder = new Builder(fom, tom);
-        builder.oppholdÅrsak = Objects.requireNonNull(oppholdÅrsak, "oppholdÅrsak");
-        builder.stønadskontotype = OppholdÅrsak.map(oppholdÅrsak);
-        return builder;
+        return new OppholdBuilder(fom, tom, oppholdÅrsak);
     }
 
     /**
      * Stønadskontotype kan være null.
      */
-    public static ManglendeSøktBuilder manglendeSøkt(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
-        var builder = new Builder(fom, tom);
-        builder.stønadskontotype = stønadskontotype;
-        builder.manglendeSøktPeriode = true;
-        return builder;
+    public static OppgittPeriode manglendeSøkt(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
+        return new ManglendeSøktBuilder(stønadskontotype, fom, tom).build();
     }
 
     public OppgittPeriode kopiMedNyPeriode(LocalDate nyFom, LocalDate nyTom) {
-        var kopi = new Builder(this, nyFom, nyTom).build();
-        kopi.aktiviteter = aktiviteter;
-        return kopi;
+        return new OppgittPeriode(this, nyFom, nyTom);
     }
 
     public boolean erSøktGradering() {
@@ -231,64 +235,10 @@ public final class OppgittPeriode extends LukketPeriode {
         return morsStillingsprosent;
     }
 
-    // Hver periodetype har sin egen builder, så kompilatoren hindrer felter som ikke hører til typen
-    public interface UttakBuilder {
-        UttakBuilder medGradering(BigDecimal arbeidsprosent, Set<AktivitetIdentifikator> gradertAktiviteter);
-
-        UttakBuilder medSamtidigUttaksprosent(SamtidigUttaksprosent samtidigUttaksprosent);
-
-        UttakBuilder medFlerbarnsdager(boolean flerbarnsdager);
-
-        UttakBuilder medSenestMottattDato(LocalDate senestMottattDato);
-
-        UttakBuilder medTidligstMottattDato(LocalDate tidligstMottattDato);
-
-        UttakBuilder medMorsAktivitet(MorsAktivitet morsAktivitet);
-
-        UttakBuilder medMorsStillingsprosent(MorsStillingsprosent morsStillingsprosent);
-
-        UttakBuilder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering);
-
-        OppgittPeriode build();
-    }
-
-    public interface OverføringBuilder {
-        OverføringBuilder medGradering(BigDecimal arbeidsprosent, Set<AktivitetIdentifikator> gradertAktiviteter);
-
-        OverføringBuilder medSenestMottattDato(LocalDate senestMottattDato);
-
-        OverføringBuilder medTidligstMottattDato(LocalDate tidligstMottattDato);
-
-        OverføringBuilder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering);
-
-        OppgittPeriode build();
-    }
-
-    public interface UtsettelseBuilder {
-        UtsettelseBuilder medSenestMottattDato(LocalDate senestMottattDato);
-
-        UtsettelseBuilder medTidligstMottattDato(LocalDate tidligstMottattDato);
-
-        UtsettelseBuilder medMorsAktivitet(MorsAktivitet morsAktivitet);
-
-        UtsettelseBuilder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering);
-
-        OppgittPeriode build();
-    }
-
-    public interface OppholdBuilder {
-        OppholdBuilder medSenestMottattDato(LocalDate senestMottattDato);
-
-        OppholdBuilder medTidligstMottattDato(LocalDate tidligstMottattDato);
-
-        OppgittPeriode build();
-    }
-
-    public interface ManglendeSøktBuilder {
-        OppgittPeriode build();
-    }
-
-    private static final class Builder implements UttakBuilder, OverføringBuilder, UtsettelseBuilder, OppholdBuilder, ManglendeSøktBuilder {
+    /**
+     * Felles for alle periodetyper. Hver periodetype har sin egen subklasse med bare de feltene som hører til typen.
+     */
+    public abstract static class Builder<B extends Builder<B>> {
 
         private final LocalDate fom;
         private final LocalDate tom;
@@ -307,81 +257,125 @@ public final class OppgittPeriode extends LukketPeriode {
         private MorsStillingsprosent morsStillingsprosent;
         private DokumentasjonVurdering dokumentasjonVurdering;
 
+        // Privat konstruktør: bare subklassene i OppgittPeriode kan arve
         private Builder(LocalDate fom, LocalDate tom) {
             this.fom = fom;
             this.tom = tom;
         }
 
-        private Builder(OppgittPeriode fra, LocalDate fom, LocalDate tom) {
-            this(fom, tom);
-            this.stønadskontotype = fra.stønadskontotype;
-            this.arbeidsprosent = fra.arbeidsprosent;
-            this.gradertAktiviteter = fra.gradertAktiviteter;
-            this.overføringÅrsak = fra.overføringÅrsak;
-            this.flerbarnsdager = fra.flerbarnsdager;
-            this.samtidigUttaksprosent = fra.samtidigUttaksprosent;
-            this.utsettelseÅrsak = fra.utsettelseÅrsak;
-            this.oppholdÅrsak = fra.oppholdÅrsak;
-            this.manglendeSøktPeriode = fra.manglendeSøktPeriode;
-            this.senestMottattDato = fra.senestMottattDato;
-            this.tidligstMottattDato = fra.tidligstMottattDato;
-            this.morsAktivitet = fra.morsAktivitet;
-            this.morsStillingsprosent = fra.morsStillingsprosent;
-            this.dokumentasjonVurdering = fra.dokumentasjonVurdering;
-        }
-
-        @Override
-        public Builder medGradering(BigDecimal arbeidsprosent, Set<AktivitetIdentifikator> gradertAktiviteter) {
-            this.arbeidsprosent = arbeidsprosent;
-            this.gradertAktiviteter = Objects.requireNonNull(gradertAktiviteter, "gradertAktiviteter");
-            return this;
-        }
-
-        @Override
-        public Builder medSamtidigUttaksprosent(SamtidigUttaksprosent samtidigUttaksprosent) {
-            this.samtidigUttaksprosent = samtidigUttaksprosent;
-            return this;
-        }
-
-        @Override
-        public Builder medFlerbarnsdager(boolean flerbarnsdager) {
-            this.flerbarnsdager = flerbarnsdager;
-            return this;
-        }
-
-        @Override
-        public Builder medSenestMottattDato(LocalDate senestMottattDato) {
+        public B medSenestMottattDato(LocalDate senestMottattDato) {
             this.senestMottattDato = senestMottattDato;
-            return this;
+            return self();
         }
 
-        @Override
-        public Builder medTidligstMottattDato(LocalDate tidligstMottattDato) {
+        public B medTidligstMottattDato(LocalDate tidligstMottattDato) {
             this.tidligstMottattDato = tidligstMottattDato;
-            return this;
+            return self();
         }
 
-        @Override
-        public Builder medMorsAktivitet(MorsAktivitet morsAktivitet) {
-            this.morsAktivitet = morsAktivitet;
-            return this;
-        }
-
-        @Override
-        public Builder medMorsStillingsprosent(MorsStillingsprosent morsStillingsprosent) {
-            this.morsStillingsprosent = morsStillingsprosent;
-            return this;
-        }
-
-        @Override
-        public Builder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering) {
-            this.dokumentasjonVurdering = dokumentasjonVurdering;
-            return this;
-        }
-
-        @Override
         public OppgittPeriode build() {
             return new OppgittPeriode(this);
+        }
+
+        // Trygt fordi alle subklasser er deklarert som X extends Builder<X>
+        @SuppressWarnings("unchecked")
+        private B self() {
+            return (B) this;
+        }
+    }
+
+    public static final class UttakBuilder extends Builder<UttakBuilder> {
+
+        private UttakBuilder(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
+            super(fom, tom);
+            super.stønadskontotype = Objects.requireNonNull(stønadskontotype, "stønadskontotype");
+        }
+
+        public UttakBuilder medGradering(BigDecimal arbeidsprosent, Set<AktivitetIdentifikator> gradertAktiviteter) {
+            super.arbeidsprosent = arbeidsprosent;
+            super.gradertAktiviteter = Objects.requireNonNull(gradertAktiviteter, "gradertAktiviteter");
+            return this;
+        }
+
+        public UttakBuilder medSamtidigUttaksprosent(SamtidigUttaksprosent samtidigUttaksprosent) {
+            super.samtidigUttaksprosent = samtidigUttaksprosent;
+            return this;
+        }
+
+        public UttakBuilder medFlerbarnsdager(boolean flerbarnsdager) {
+            super.flerbarnsdager = flerbarnsdager;
+            return this;
+        }
+
+        public UttakBuilder medMorsAktivitet(MorsAktivitet morsAktivitet) {
+            super.morsAktivitet = morsAktivitet;
+            return this;
+        }
+
+        public UttakBuilder medMorsStillingsprosent(MorsStillingsprosent morsStillingsprosent) {
+            super.morsStillingsprosent = morsStillingsprosent;
+            return this;
+        }
+
+        public UttakBuilder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering) {
+            super.dokumentasjonVurdering = dokumentasjonVurdering;
+            return this;
+        }
+    }
+
+    public static final class OverføringBuilder extends Builder<OverføringBuilder> {
+
+        private OverføringBuilder(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom, OverføringÅrsak overføringÅrsak) {
+            super(fom, tom);
+            super.stønadskontotype = Objects.requireNonNull(stønadskontotype, "stønadskontotype");
+            super.overføringÅrsak = Objects.requireNonNull(overføringÅrsak, "overføringÅrsak");
+        }
+
+        public OverføringBuilder medGradering(BigDecimal arbeidsprosent, Set<AktivitetIdentifikator> gradertAktiviteter) {
+            super.arbeidsprosent = arbeidsprosent;
+            super.gradertAktiviteter = Objects.requireNonNull(gradertAktiviteter, "gradertAktiviteter");
+            return this;
+        }
+
+        public OverføringBuilder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering) {
+            super.dokumentasjonVurdering = dokumentasjonVurdering;
+            return this;
+        }
+    }
+
+    public static final class UtsettelseBuilder extends Builder<UtsettelseBuilder> {
+
+        private UtsettelseBuilder(LocalDate fom, LocalDate tom, UtsettelseÅrsak utsettelseÅrsak) {
+            super(fom, tom);
+            super.utsettelseÅrsak = Objects.requireNonNull(utsettelseÅrsak, "utsettelseÅrsak");
+        }
+
+        public UtsettelseBuilder medMorsAktivitet(MorsAktivitet morsAktivitet) {
+            super.morsAktivitet = morsAktivitet;
+            return this;
+        }
+
+        public UtsettelseBuilder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering) {
+            super.dokumentasjonVurdering = dokumentasjonVurdering;
+            return this;
+        }
+    }
+
+    public static final class OppholdBuilder extends Builder<OppholdBuilder> {
+
+        private OppholdBuilder(LocalDate fom, LocalDate tom, OppholdÅrsak oppholdÅrsak) {
+            super(fom, tom);
+            super.oppholdÅrsak = Objects.requireNonNull(oppholdÅrsak, "oppholdÅrsak");
+            super.stønadskontotype = OppholdÅrsak.map(oppholdÅrsak);
+        }
+    }
+
+    private static final class ManglendeSøktBuilder extends Builder<ManglendeSøktBuilder> {
+
+        private ManglendeSøktBuilder(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
+            super(fom, tom);
+            super.stønadskontotype = stønadskontotype;
+            super.manglendeSøktPeriode = true;
         }
     }
 }
