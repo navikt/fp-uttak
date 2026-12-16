@@ -90,8 +90,9 @@ class RevurderingTest {
 
     @Test
     void berørtBehandlingHvorDenAndrePartenHarInnvilgetUtsettelseSkalAvslåsHvisInnenforFørsteSeksUker() {
-        var oppgittPeriode = OppgittPeriode.forVanligPeriode(Stønadskontotype.FEDREKVOTE, FAMILIEHENDELSE_DATO, FAMILIEHENDELSE_DATO.plusWeeks(2),
-            SamtidigUttaksprosent.HUNDRED, false, null, null, null, null, null);
+        var oppgittPeriode = OppgittPeriode.vanligPeriode(Stønadskontotype.FEDREKVOTE, FAMILIEHENDELSE_DATO, FAMILIEHENDELSE_DATO.plusWeeks(2))
+            .medSamtidigUttaksprosent(SamtidigUttaksprosent.HUNDRED)
+            .build();
         var grunnlag = basicBuilder(oppgittPeriode).rettOgOmsorg(beggeRett())
             .annenPart(
                 annenPart(AnnenpartUttakPeriode.Builder.utsettelse(FAMILIEHENDELSE_DATO, FAMILIEHENDELSE_DATO.plusWeeks(3)).build()))
@@ -105,8 +106,9 @@ class RevurderingTest {
 
     @Test
     void berørtBehandlingHvorDenAndrePartenHarInnvilgetUtsettelseSkalInnvilgesForBalanserteFedreSelvOmInnenforFørsteSeksUker() {
-        var oppgittPeriode = OppgittPeriode.forVanligPeriode(Stønadskontotype.FEDREKVOTE, FAMILIEHENDELSE_DATO, FAMILIEHENDELSE_DATO.plusWeeks(2),
-            SamtidigUttaksprosent.HUNDRED, false, null, null, null, null, null);
+        var oppgittPeriode = OppgittPeriode.vanligPeriode(Stønadskontotype.FEDREKVOTE, FAMILIEHENDELSE_DATO, FAMILIEHENDELSE_DATO.plusWeeks(2))
+            .medSamtidigUttaksprosent(SamtidigUttaksprosent.HUNDRED)
+            .build();
         var grunnlag = basicBuilder(oppgittPeriode).rettOgOmsorg(beggeRett())
             .annenPart(
                 annenPart(AnnenpartUttakPeriode.Builder.utsettelse(FAMILIEHENDELSE_DATO, FAMILIEHENDELSE_DATO.plusWeeks(3)).build()))
@@ -319,10 +321,10 @@ class RevurderingTest {
     }
 
     private OppgittPeriode uttakPeriode(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
-        return OppgittPeriode.forVanligPeriode(stønadskontotype, fom, tom, null, false, null, null, null, null, null);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, fom, tom).build();
     }
 
     private OppgittPeriode uttakPeriodeFlerbarnsdager(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
-        return OppgittPeriode.forVanligPeriode(stønadskontotype, fom, tom, null, true, null, null, null, null, null);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, fom, tom).medFlerbarnsdager(true).build();
     }
 }

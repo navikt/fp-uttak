@@ -105,8 +105,9 @@ class TomKontoIdentifisererTest {
     private void verifiserKnekkpunktVedGradering(int søktOmDag, int saldo, BigDecimal arbeidsprosent, int virkedagerVarighet) {
         var idag = LocalDate.of(2019, 3, 14);
 
-        var oppgittPeriode = OppgittPeriode.forGradering(Stønadskontotype.MØDREKVOTE, idag, idag.plusDays(søktOmDag - 1), arbeidsprosent, null, false,
-            Set.of(ARBEIDSFORHOLD_1), null, null, null, null, null);
+        var oppgittPeriode = OppgittPeriode.vanligPeriode(Stønadskontotype.MØDREKVOTE, idag, idag.plusDays(søktOmDag - 1))
+            .medGradering(arbeidsprosent, Set.of(ARBEIDSFORHOLD_1))
+            .build();
         var kontoer = new Kontoer.Builder().konto(new Konto.Builder().type(Stønadskontotype.MØDREKVOTE).trekkdager(saldo));
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .søknad(new Søknad.Builder().oppgittPeriode(oppgittPeriode))
@@ -130,9 +131,9 @@ class TomKontoIdentifisererTest {
                                                                SamtidigUttaksprosent samtidigUttaksprosent) {
         var tom = Virkedager.plusVirkedager(fom, virkedager).minusDays(1);
         var aktiviteter = graderer ? Set.of(ARBEIDSFORHOLD_1) : Set.<AktivitetIdentifikator>of();
-        var oppgittPeriode = graderer ? OppgittPeriode.forGradering(Stønadskontotype.MØDREKVOTE, fom, tom, arbeidsprosent, null, false, aktiviteter,
-            null, null, null, null, null) : OppgittPeriode.forVanligPeriode(Stønadskontotype.MØDREKVOTE, fom, tom, null, false, null, null, null, null,
-            null);
+        var oppgittPeriode = graderer ? OppgittPeriode.vanligPeriode(Stønadskontotype.MØDREKVOTE, fom, tom)
+            .medGradering(arbeidsprosent, aktiviteter)
+            .build() : OppgittPeriode.vanligPeriode(Stønadskontotype.MØDREKVOTE, fom, tom).build();
         var kontoer = new Kontoer.Builder().konto(new Konto.Builder().type(Stønadskontotype.MØDREKVOTE).trekkdager(saldo));
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .søknad(new Søknad.Builder().oppgittPeriode(oppgittPeriode))

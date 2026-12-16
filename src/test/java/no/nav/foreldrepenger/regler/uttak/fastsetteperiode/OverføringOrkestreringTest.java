@@ -51,8 +51,11 @@ class OverføringOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
         var fødselsdato = LocalDate.of(2020, 1, 21);
         var mødrekvote = oppgittPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1));
         var fellesperiode = oppgittPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1));
-        var overføring = OppgittPeriode.forOverføring(FEDREKVOTE, fødselsdato.plusWeeks(8), fødselsdato.plusWeeks(11), INNLEGGELSE, fødselsdato,
-            fødselsdato, INNLEGGELSE_ANNEN_FORELDER_GODKJENT);
+        var overføring = OppgittPeriode.overføring(FEDREKVOTE, fødselsdato.plusWeeks(8), fødselsdato.plusWeeks(11), INNLEGGELSE)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medDokumentasjonVurdering(INNLEGGELSE_ANNEN_FORELDER_GODKJENT)
+            .build();
         var kontoer = new Kontoer.Builder().konto(konto(FEDREKVOTE, 10))
             .konto(konto(MØDREKVOTE, 30))
             .konto(konto(FELLESPERIODE, 15))
@@ -79,8 +82,11 @@ class OverføringOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
         //Fedrekvote og fellesperiode brukes opp før øverføring av mødrekvote
         var fødselsdato = LocalDate.of(2020, 1, 21);
         var fedrekvote = oppgittPeriode(FEDREKVOTE, fødselsdato.plusWeeks(9), fødselsdato.plusWeeks(11).minusDays(1));
-        var overføring = OppgittPeriode.forOverføring(MØDREKVOTE, fødselsdato.plusWeeks(11), fødselsdato.plusWeeks(14), SYKDOM_ELLER_SKADE,
-            fødselsdato, fødselsdato, SYKDOM_ANNEN_FORELDER_GODKJENT);
+        var overføring = OppgittPeriode.overføring(MØDREKVOTE, fødselsdato.plusWeeks(11), fødselsdato.plusWeeks(14), SYKDOM_ELLER_SKADE)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medDokumentasjonVurdering(SYKDOM_ANNEN_FORELDER_GODKJENT)
+            .build();
         var kontoer = new Kontoer.Builder().konto(konto(FEDREKVOTE, 10))
             .konto(konto(MØDREKVOTE, 40))
             .konto(konto(FELLESPERIODE, 15))
@@ -196,8 +202,12 @@ class OverføringOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
                                                     LocalDate tom,
                                                     OverføringÅrsak årsak,
                                                     DokumentasjonVurdering vurdering) {
-        return OppgittPeriode.forGradertOverføring(stønadskontotype, fom, tom, årsak, BigDecimal.valueOf(40), Set.of(ARBEIDSFORHOLD_1), fom, fom,
-            vurdering);
+        return OppgittPeriode.overføring(stønadskontotype, fom, tom, årsak)
+            .medGradering(BigDecimal.valueOf(40), Set.of(ARBEIDSFORHOLD_1))
+            .medSenestMottattDato(fom)
+            .medTidligstMottattDato(fom)
+            .medDokumentasjonVurdering(vurdering)
+            .build();
     }
 
     private AnnenpartUttakPeriode innvilget(LocalDate fom, LocalDate tom, Stønadskontotype stønadskontotype) {

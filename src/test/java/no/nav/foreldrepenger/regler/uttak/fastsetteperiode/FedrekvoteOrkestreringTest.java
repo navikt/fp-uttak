@@ -47,7 +47,7 @@ class FedrekvoteOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
     }
 
     private OppgittPeriode oppgittPeriode(LocalDate fom, LocalDate tom, DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forVanligPeriode(FEDREKVOTE, fom, tom, null, false, null, null, null, null, dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(FEDREKVOTE, fom, tom).medDokumentasjonVurdering(dokumentasjonVurdering).build();
     }
 
     @Test
@@ -202,7 +202,8 @@ class FedrekvoteOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
         var grunnlag = basicGrunnlagMor(fødselsdato).søknad(søknad(Søknadstype.FØDSEL,
             oppgittPeriode(Stønadskontotype.FORELDREPENGER_FØR_FØDSEL, fødselsdato.minusWeeks(3), fødselsdato.minusDays(1)),
             oppgittPeriode(Stønadskontotype.MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(1)),
-            overføringPeriode(Stønadskontotype.FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12).minusDays(1), null, null)));
+            // Mor søker fedrekvote uten overføringsårsak
+            oppgittPeriode(Stønadskontotype.FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12).minusDays(1))));
 
         var perioder = fastsettPerioder(grunnlag);
 
@@ -310,7 +311,7 @@ class FedrekvoteOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
                                              LocalDate tom,
                                              OverføringÅrsak årsak,
                                              DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forOverføring(stønadskontotype, fom, tom, årsak, null, null, dokumentasjonVurdering);
+        return OppgittPeriode.overføring(stønadskontotype, fom, tom, årsak).medDokumentasjonVurdering(dokumentasjonVurdering).build();
     }
 
     private Datoer.Builder datoer(LocalDate fødselsdato) {

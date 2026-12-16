@@ -101,7 +101,10 @@ class SøknadMottattDatoRegelTest {
     }
 
     private OppgittPeriode utsettelsePeriode(LocalDate fom, LocalDate tom, UtsettelseÅrsak utsettelseÅrsak, LocalDate mottattDato) {
-        return OppgittPeriode.forUtsettelse(fom, tom, utsettelseÅrsak, mottattDato, mottattDato, null, null);
+        return OppgittPeriode.utsettelse(fom, tom, utsettelseÅrsak)
+            .medSenestMottattDato(mottattDato)
+            .medTidligstMottattDato(mottattDato)
+            .build();
     }
 
     private RegelGrunnlag.Builder basicBuilder() {
@@ -118,7 +121,10 @@ class SøknadMottattDatoRegelTest {
     }
 
     private OppgittPeriode gradertoppgittPeriode(LocalDate fom, LocalDate tom, LocalDate mottattDato) {
-        return OppgittPeriode.forGradering(Stønadskontotype.MØDREKVOTE, fom, tom, BigDecimal.TEN, null, false,
-            Set.of(AktivitetIdentifikator.forSelvstendigNæringsdrivende()), mottattDato, mottattDato, null, null, null);
+        return OppgittPeriode.vanligPeriode(Stønadskontotype.MØDREKVOTE, fom, tom)
+            .medGradering(BigDecimal.TEN, Set.of(AktivitetIdentifikator.forSelvstendigNæringsdrivende()))
+            .medSenestMottattDato(mottattDato)
+            .medTidligstMottattDato(mottattDato)
+            .build();
     }
 }

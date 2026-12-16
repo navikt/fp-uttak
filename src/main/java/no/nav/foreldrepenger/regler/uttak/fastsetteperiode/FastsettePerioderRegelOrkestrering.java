@@ -82,8 +82,12 @@ public class FastsettePerioderRegelOrkestrering {
     }
 
     private OppgittPeriode konverterTilFriUtsettelse(OppgittPeriode periode) {
-        return OppgittPeriode.forUtsettelse(periode.getFom(), periode.getTom(), UtsettelseÅrsak.FRI, periode.getSenestMottattDato().orElse(null),
-            periode.getTidligstMottattDato().orElse(null), periode.getMorsAktivitet(), periode.getDokumentasjonVurdering());
+        return OppgittPeriode.utsettelse(periode.getFom(), periode.getTom(), UtsettelseÅrsak.FRI)
+            .medSenestMottattDato(periode.getSenestMottattDato().orElse(null))
+            .medTidligstMottattDato(periode.getTidligstMottattDato().orElse(null))
+            .medMorsAktivitet(periode.getMorsAktivitet())
+            .medDokumentasjonVurdering(periode.getDokumentasjonVurdering())
+            .build();
     }
 
     private OppgittPeriode oppdaterMedAktiviteter(OppgittPeriode periode, Arbeid arbeid) {

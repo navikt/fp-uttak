@@ -34,8 +34,9 @@ class UtsettelseDelregelSammenhengendeUttakTest {
     @Test
     void UT1101_ferie_innenfor_seks_første_uker() {
         var fødselsdato = LocalDate.of(2019, 7, 1);
-        var periode = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(4), fødselsdato.plusWeeks(5), UtsettelseÅrsak.FERIE,
-            fødselsdato.minusWeeks(1), null, null, null); // innenfor seks uker etter fødsel
+        var periode = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(4), fødselsdato.plusWeeks(5), UtsettelseÅrsak.FERIE)
+            .medSenestMottattDato(fødselsdato.minusWeeks(1))
+            .build(); // innenfor seks uker etter fødsel
         var aktivitetIdentifikator = AktivitetIdentifikator.forFrilans();
         var kontoer = new Kontoer.Builder().konto(new Konto.Builder().trekkdager(100).type(Stønadskontotype.MØDREKVOTE));
         var grunnlag = new RegelGrunnlag.Builder().arbeid(new Arbeid.Builder().arbeidsforhold(new Arbeidsforhold(aktivitetIdentifikator)))

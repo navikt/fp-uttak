@@ -119,9 +119,14 @@ public class DelvisArbeidOrkestreringTest extends FastsettePerioderRegelOrkestre
 
         @Test
         void far_søker_30_prosent_uttak_mor_arbeider_30_prosent_tom_for_dager() {
-            var oppgittPeriode = OppgittPeriode.forGradering(FORELDREPENGER, FØDSELSDATO.plusWeeks(6),
-                FØDSELSDATO.plusWeeks(100).minusDays(1), BigDecimal.valueOf(70), null, false, Set.of(ARBEIDSFORHOLD), FØDSELSDATO,
-                FØDSELSDATO, ARBEID, new MorsStillingsprosent(30), DokumentasjonVurdering.MORS_AKTIVITET_GODKJENT);
+            var oppgittPeriode = OppgittPeriode.vanligPeriode(FORELDREPENGER, FØDSELSDATO.plusWeeks(6), FØDSELSDATO.plusWeeks(100).minusDays(1))
+                .medGradering(BigDecimal.valueOf(70), Set.of(ARBEIDSFORHOLD))
+                .medSenestMottattDato(FØDSELSDATO)
+                .medTidligstMottattDato(FØDSELSDATO)
+                .medMorsAktivitet(ARBEID)
+                .medMorsStillingsprosent(new MorsStillingsprosent(30))
+                .medDokumentasjonVurdering(DokumentasjonVurdering.MORS_AKTIVITET_GODKJENT)
+                .build();
 
             var fastsattePerioder = fastsettPerioder(lagGrunnlag(oppgittPeriode, FORELDREPENGER));
 
@@ -209,15 +214,25 @@ public class DelvisArbeidOrkestreringTest extends FastsettePerioderRegelOrkestre
 
 
     private static OppgittPeriode lagOppgittPeriode(Stønadskontotype stønadskontotype, MorsStillingsprosent morsStillingsprosent, SamtidigUttaksprosent samtidigUttaksprosent) {
-        return OppgittPeriode.forVanligPeriode(stønadskontotype, FØDSELSDATO.plusWeeks(6), // 30 dager
-            FØDSELSDATO.plusWeeks(12).minusDays(1), samtidigUttaksprosent, false, FØDSELSDATO, FØDSELSDATO, ARBEID, morsStillingsprosent,
-            DokumentasjonVurdering.MORS_AKTIVITET_GODKJENT);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, FØDSELSDATO.plusWeeks(6), FØDSELSDATO.plusWeeks(12).minusDays(1)) // 30 dager
+            .medSamtidigUttaksprosent(samtidigUttaksprosent)
+            .medSenestMottattDato(FØDSELSDATO)
+            .medTidligstMottattDato(FØDSELSDATO)
+            .medMorsAktivitet(ARBEID)
+            .medMorsStillingsprosent(morsStillingsprosent)
+            .medDokumentasjonVurdering(DokumentasjonVurdering.MORS_AKTIVITET_GODKJENT)
+            .build();
     }
 
     private static OppgittPeriode lagGraderingsperiode(Stønadskontotype stønadskontotype, MorsStillingsprosent morsStillingsprosent, Integer farsArbeidsprosent, AktivitetIdentifikator gradertArbeidsforhold) {
-        return OppgittPeriode.forGradering(stønadskontotype, FØDSELSDATO.plusWeeks(6), // 30 dager
-            FØDSELSDATO.plusWeeks(12).minusDays(1), BigDecimal.valueOf(farsArbeidsprosent), null, false, Set.of(gradertArbeidsforhold), FØDSELSDATO,
-            FØDSELSDATO, ARBEID, morsStillingsprosent, DokumentasjonVurdering.MORS_AKTIVITET_GODKJENT);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, FØDSELSDATO.plusWeeks(6), FØDSELSDATO.plusWeeks(12).minusDays(1)) // 30 dager
+            .medGradering(BigDecimal.valueOf(farsArbeidsprosent), Set.of(gradertArbeidsforhold))
+            .medSenestMottattDato(FØDSELSDATO)
+            .medTidligstMottattDato(FØDSELSDATO)
+            .medMorsAktivitet(ARBEID)
+            .medMorsStillingsprosent(morsStillingsprosent)
+            .medDokumentasjonVurdering(DokumentasjonVurdering.MORS_AKTIVITET_GODKJENT)
+            .build();
     }
 
     private RegelGrunnlag.Builder lagGrunnlag(OppgittPeriode oppgittPeriode, Stønadskontotype stønadskontotype) {

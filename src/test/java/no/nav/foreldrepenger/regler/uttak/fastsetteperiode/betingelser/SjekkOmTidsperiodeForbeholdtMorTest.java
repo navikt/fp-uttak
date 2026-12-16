@@ -93,8 +93,12 @@ class SjekkOmTidsperiodeForbeholdtMorTest {
     private FastsettePeriodeGrunnlagImpl grunnlag(LocalDate familiehendelse, LocalDate periodeFom, LocalDate periodeTom) {
         var datoer = new Datoer.Builder().fødsel(familiehendelse);
         var regelGrunnlag = new RegelGrunnlag.Builder().datoer(datoer).behandling(new Behandling.Builder()).søknad(new Søknad.Builder().type(FØDSEL)).build();
-        var aktuellPeriode = OppgittPeriode.forUtsettelse(periodeFom, periodeTom, INNLAGT_SØKER, periodeFom, periodeFom, INNLAGT,
-            DokumentasjonVurdering.INNLEGGELSE_SØKER_GODKJENT);
+        var aktuellPeriode = OppgittPeriode.utsettelse(periodeFom, periodeTom, INNLAGT_SØKER)
+            .medSenestMottattDato(periodeFom)
+            .medTidligstMottattDato(periodeFom)
+            .medMorsAktivitet(INNLAGT)
+            .medDokumentasjonVurdering(DokumentasjonVurdering.INNLEGGELSE_SØKER_GODKJENT)
+            .build();
         return new FastsettePeriodeGrunnlagImpl(regelGrunnlag, null, null, aktuellPeriode);
     }
 }

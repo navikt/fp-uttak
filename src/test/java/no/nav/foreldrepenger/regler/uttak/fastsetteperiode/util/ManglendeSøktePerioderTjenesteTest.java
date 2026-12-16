@@ -316,8 +316,9 @@ class ManglendeSøktePerioderTjenesteTest {
                 .oppgittPeriode(oppgittPeriode(FORELDREPENGER_FØR_FØDSEL, søknadsperiodeFom, familiehendelse.minusDays(1)))
                 .oppgittPeriode(oppgittPeriode(MØDREKVOTE, familiehendelse, familiehendelse.plusWeeks(3)))
                 .oppgittPeriode(
-                    OppgittPeriode.forUtsettelse(familiehendelse.plusWeeks(6).plusDays(1), familiehendelse.plusWeeks(8), UtsettelseÅrsak.SYKDOM_SKADE,
-                        null, null, null, DokumentasjonVurdering.SYKDOM_ANNEN_FORELDER_GODKJENT)))
+                    OppgittPeriode.utsettelse(familiehendelse.plusWeeks(6).plusDays(1), familiehendelse.plusWeeks(8), UtsettelseÅrsak.SYKDOM_SKADE)
+                        .medDokumentasjonVurdering(DokumentasjonVurdering.SYKDOM_ANNEN_FORELDER_GODKJENT)
+                        .build()))
             .behandling(morBehandling())
             .rettOgOmsorg(new RettOgOmsorg.Builder().rettighetstype(Rettighetstype.BEGGE_RETT))
             .opptjening(new Opptjening.Builder().skjæringstidspunkt(søknadsperiodeFom))
@@ -515,7 +516,7 @@ class ManglendeSøktePerioderTjenesteTest {
     }
 
     private OppgittPeriode oppgittPeriode(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
-        return OppgittPeriode.forVanligPeriode(stønadskontotype, fom, tom, null, false, null, null, null, null, null);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, fom, tom).build();
     }
 
     private Behandling.Builder farBehandling() {

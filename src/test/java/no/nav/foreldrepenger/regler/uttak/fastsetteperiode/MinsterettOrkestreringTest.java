@@ -63,8 +63,12 @@ class MinsterettOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
         var kontoer = new Kontoer.Builder().konto(konto(FORELDREPENGER, 200)).minsterettDager(75);
         var oppgittPeriode = foreldrepenger(fødselsdato, UFØRE, null);
         var utsettelseFra = Virkedager.justerHelgTilMandag(fødselsdato.plusMonths(6));
-        var oppgittPeriodeU1 = OppgittPeriode.forUtsettelse(utsettelseFra, Virkedager.plusVirkedager(utsettelseFra, 19), FERIE,
-            utsettelseFra, utsettelseFra, UTDANNING, MORS_AKTIVITET_IKKE_DOKUMENTERT);
+        var oppgittPeriodeU1 = OppgittPeriode.utsettelse(utsettelseFra, Virkedager.plusVirkedager(utsettelseFra, 19), FERIE)
+            .medSenestMottattDato(utsettelseFra)
+            .medTidligstMottattDato(utsettelseFra)
+            .medMorsAktivitet(UTDANNING)
+            .medDokumentasjonVurdering(MORS_AKTIVITET_IKKE_DOKUMENTERT)
+            .build();
         var oppgittPeriode2 = foreldrepenger(fødselsdato.plusYears(1), UFØRE, null);
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittePerioder(List.of(oppgittPeriode, oppgittPeriodeU1, oppgittPeriode2));
 
@@ -314,8 +318,12 @@ class MinsterettOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
     void bfhr_flerbarnsdager_minsterett_skal_gå_tom_for_dager_selv_om_ikke_minsterett_brukes_opp() {
         var fødselsdato = Virkedager.justerHelgTilMandag(LocalDate.of(2022, 1, 1));
         var kontoer = new Kontoer.Builder().konto(konto(FORELDREPENGER, 40)).minsterettDager(17).flerbarnsdager(10);
-        var oppgittPeriode1 = OppgittPeriode.forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(14).minusDays(1), null,
-            false, fødselsdato, fødselsdato, ARBEID, null, MORS_AKTIVITET_GODKJENT);
+        var oppgittPeriode1 = OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(14).minusDays(1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(ARBEID)
+            .medDokumentasjonVurdering(MORS_AKTIVITET_GODKJENT)
+            .build();
         var oppgittPeriode2 = oppgittPeriode(FORELDREPENGER, fødselsdato.plusWeeks(14), fødselsdato.plusWeeks(17).minusDays(1), true, null);
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittePerioder(List.of(oppgittPeriode1, oppgittPeriode2));
 
@@ -354,8 +362,12 @@ class MinsterettOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
         var fødselsdato = Virkedager.justerHelgTilMandag(LocalDate.of(2022, 1, 1));
         var kontoer = new Kontoer.Builder().konto(konto(FORELDREPENGER, 40)).minsterettDager(25).flerbarnsdager(20);
         var oppgittPeriode1 = oppgittPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1), true, null);
-        var gradertPeriode = OppgittPeriode.forGradering(FORELDREPENGER, fødselsdato.plusWeeks(8), fødselsdato.plusWeeks(10), BigDecimal.TEN, null,
-            true, Set.of(ARBEIDSFORHOLD), fødselsdato, fødselsdato, null, null, null);
+        var gradertPeriode = OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(8), fødselsdato.plusWeeks(10))
+            .medGradering(BigDecimal.TEN, Set.of(ARBEIDSFORHOLD))
+            .medFlerbarnsdager(true)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .build();
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittePerioder(List.of(oppgittPeriode1, gradertPeriode));
 
         var grunnlag = basicGrunnlagFar(fødselsdato).rettOgOmsorg(bareFarRett()).søknad(søknad).kontoer(kontoer);
@@ -417,12 +429,23 @@ class MinsterettOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
         var kontoer = new Kontoer.Builder().konto(konto(FORELDREPENGER, 40 * 5)).minsterettDager(8 * 5);
         var arbeidsforhold1 = AktivitetIdentifikator.forArbeid(new Orgnummer("1"), null);
         var arbeidsforhold2 = AktivitetIdentifikator.forArbeid(new Orgnummer("2"), null);
-        var gradering = OppgittPeriode.forGradering(FORELDREPENGER, LocalDate.of(2022, 10, 24), LocalDate.of(2023, 7, 31), BigDecimal.valueOf(44.7),
-            null, false, Set.of(arbeidsforhold1), fødselsdato, fødselsdato, UTDANNING, null, MORS_AKTIVITET_GODKJENT);
-        var foreldrepenger1 = OppgittPeriode.forVanligPeriode(FORELDREPENGER, LocalDate.of(2023, 8, 1), LocalDate.of(2023, 9, 25), null, false,
-            fødselsdato, fødselsdato, null, null, null);
-        var foreldrepenger2 = OppgittPeriode.forVanligPeriode(FORELDREPENGER, LocalDate.of(2023, 9, 26), LocalDate.of(2023, 12, 1), null, false,
-            fødselsdato, fødselsdato, UTDANNING, null, MORS_AKTIVITET_IKKE_GODKJENT);
+        var gradering = OppgittPeriode.vanligPeriode(FORELDREPENGER, LocalDate.of(2022, 10, 24), LocalDate.of(2023, 7, 31))
+            .medGradering(BigDecimal.valueOf(44.7), Set.of(arbeidsforhold1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(UTDANNING)
+            .medDokumentasjonVurdering(MORS_AKTIVITET_GODKJENT)
+            .build();
+        var foreldrepenger1 = OppgittPeriode.vanligPeriode(FORELDREPENGER, LocalDate.of(2023, 8, 1), LocalDate.of(2023, 9, 25))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .build();
+        var foreldrepenger2 = OppgittPeriode.vanligPeriode(FORELDREPENGER, LocalDate.of(2023, 9, 26), LocalDate.of(2023, 12, 1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(UTDANNING)
+            .medDokumentasjonVurdering(MORS_AKTIVITET_IKKE_GODKJENT)
+            .build();
 
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittePerioder(List.of(gradering, foreldrepenger1, foreldrepenger2));
 
@@ -453,8 +476,11 @@ class MinsterettOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
         var kontoer = new Kontoer.Builder().konto(konto(FORELDREPENGER, 40 * 5)).minsterettDager(8 * 5);
         var arbeidsforhold1 = AktivitetIdentifikator.forArbeid(new Orgnummer("1"), null);
         var arbeidsforhold2 = AktivitetIdentifikator.forArbeid(new Orgnummer("2"), null);
-        var gradering = OppgittPeriode.forGradering(FORELDREPENGER, fødselsdato, LocalDate.of(2024, 1, 22), BigDecimal.valueOf(50), null, false,
-            Set.of(arbeidsforhold1), fødselsdato, fødselsdato, null, null, null);
+        var gradering = OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato, LocalDate.of(2024, 1, 22))
+            .medGradering(BigDecimal.valueOf(50), Set.of(arbeidsforhold1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .build();
 
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittePerioder(List.of(gradering));
 
@@ -486,13 +512,21 @@ class MinsterettOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
     }
 
     private OppgittPeriode foreldrepenger(LocalDate fødselsdato, MorsAktivitet morsAktivitet, DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(7), fødselsdato.plusWeeks(15).minusDays(1), null, false,
-            fødselsdato, fødselsdato, morsAktivitet, null, dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(7), fødselsdato.plusWeeks(15).minusDays(1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(morsAktivitet)
+            .medDokumentasjonVurdering(dokumentasjonVurdering)
+            .build();
     }
 
     private OppgittPeriode foreldrepenger(LocalDate fom, LocalDate tom, MorsAktivitet morsAktivitet, DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forVanligPeriode(FORELDREPENGER, fom, tom, null, false, fom.minusWeeks(3), fom.minusWeeks(3), morsAktivitet, null,
-            dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(FORELDREPENGER, fom, tom)
+            .medSenestMottattDato(fom.minusWeeks(3))
+            .medTidligstMottattDato(fom.minusWeeks(3))
+            .medMorsAktivitet(morsAktivitet)
+            .medDokumentasjonVurdering(dokumentasjonVurdering)
+            .build();
     }
 
     @Test
@@ -532,10 +566,18 @@ class MinsterettOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
         var arbeidsforhold1 = AktivitetIdentifikator.forArbeid(new Orgnummer("1"), null);
         var arbeidsforhold2 = AktivitetIdentifikator.forArbeid(new Orgnummer("2"), null);
 
-        var gradering = OppgittPeriode.forGradering(FORELDREPENGER, LocalDate.of(2023, 3, 29), LocalDate.of(2023, 6, 9), BigDecimal.valueOf(50), null,
-            false, Set.of(arbeidsforhold1), fødselsdato, fødselsdato, SYK, null, MORS_AKTIVITET_GODKJENT);
+        var gradering = OppgittPeriode.vanligPeriode(FORELDREPENGER, LocalDate.of(2023, 3, 29), LocalDate.of(2023, 6, 9))
+            .medGradering(BigDecimal.valueOf(50), Set.of(arbeidsforhold1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(SYK)
+            .medDokumentasjonVurdering(MORS_AKTIVITET_GODKJENT)
+            .build();
 
-        var utsettelse = OppgittPeriode.forUtsettelse(LocalDate.of(2023, 6, 12), LocalDate.of(2025, 9, 9), FRI, fødselsdato, fødselsdato, null, null);
+        var utsettelse = OppgittPeriode.utsettelse(LocalDate.of(2023, 6, 12), LocalDate.of(2025, 9, 9), FRI)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .build();
 
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittePerioder(List.of(gradering, utsettelse));
 
@@ -579,7 +621,10 @@ class MinsterettOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
     }
 
     private static OppgittPeriode friUtsettelse(LocalDate fom, LocalDate tom) {
-        return OppgittPeriode.forUtsettelse(fom, tom, FRI, fom, fom, null, null);
+        return OppgittPeriode.utsettelse(fom, tom, FRI)
+            .medSenestMottattDato(fom)
+            .medTidligstMottattDato(fom)
+            .build();
     }
 
 

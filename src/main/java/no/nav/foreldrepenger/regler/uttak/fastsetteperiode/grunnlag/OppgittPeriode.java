@@ -24,43 +24,62 @@ public final class OppgittPeriode extends LukketPeriode {
     private final DokumentasjonVurdering dokumentasjonVurdering; // Satt hvis saksbehandler har vurdert
     private Set<AktivitetIdentifikator> aktiviteter = Set.of();
 
-    private OppgittPeriode(Stønadskontotype stønadskontotype,
-                           LocalDate fom,
-                           LocalDate tom,
-                           boolean manglendeSøktPeriode,
-                           BigDecimal arbeidsprosent,
-                           Set<AktivitetIdentifikator> gradertAktiviteter,
-                           OverføringÅrsak overføringÅrsak,
-                           SamtidigUttaksprosent samtidigUttaksprosent,
-                           boolean flerbarnsdager,
-                           UtsettelseÅrsak utsettelseÅrsak,
-                           OppholdÅrsak oppholdÅrsak,
-                           LocalDate senestMottattDato,
-                           LocalDate tidligstMottattDato,
-                           MorsAktivitet morsAktivitet,
-                           MorsStillingsprosent morsStillingsprosent,
-                           DokumentasjonVurdering dokumentasjonVurdering) {
-        super(fom, tom);
-        this.arbeidsprosent = arbeidsprosent;
-        this.gradertAktiviteter = gradertAktiviteter;
-        this.overføringÅrsak = overføringÅrsak;
-        this.samtidigUttaksprosent = samtidigUttaksprosent;
-        this.flerbarnsdager = flerbarnsdager;
-        this.utsettelseÅrsak = utsettelseÅrsak;
-        this.oppholdÅrsak = oppholdÅrsak;
-        this.stønadskontotype = stønadskontotype;
-        this.manglendeSøktPeriode = manglendeSøktPeriode;
-        this.senestMottattDato = senestMottattDato;
-        this.tidligstMottattDato = tidligstMottattDato;
-        this.morsAktivitet = morsAktivitet;
-        this.morsStillingsprosent = morsStillingsprosent;
-        this.dokumentasjonVurdering = dokumentasjonVurdering;
+    private OppgittPeriode(Builder builder) {
+        super(builder.fom, builder.tom);
+        this.stønadskontotype = builder.stønadskontotype;
+        this.arbeidsprosent = builder.arbeidsprosent;
+        this.gradertAktiviteter = builder.gradertAktiviteter;
+        this.overføringÅrsak = builder.overføringÅrsak;
+        this.flerbarnsdager = builder.flerbarnsdager;
+        this.samtidigUttaksprosent = builder.samtidigUttaksprosent;
+        this.utsettelseÅrsak = builder.utsettelseÅrsak;
+        this.oppholdÅrsak = builder.oppholdÅrsak;
+        this.manglendeSøktPeriode = builder.manglendeSøktPeriode;
+        this.senestMottattDato = builder.senestMottattDato;
+        this.tidligstMottattDato = builder.tidligstMottattDato;
+        this.morsAktivitet = builder.morsAktivitet;
+        this.morsStillingsprosent = builder.morsStillingsprosent;
+        this.dokumentasjonVurdering = builder.dokumentasjonVurdering;
+    }
+
+    public static UttakBuilder vanligPeriode(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
+        var builder = new Builder(fom, tom);
+        builder.stønadskontotype = Objects.requireNonNull(stønadskontotype, "stønadskontotype");
+        return builder;
+    }
+
+    public static UtsettelseBuilder utsettelse(LocalDate fom, LocalDate tom, UtsettelseÅrsak utsettelseÅrsak) {
+        var builder = new Builder(fom, tom);
+        builder.utsettelseÅrsak = Objects.requireNonNull(utsettelseÅrsak, "utsettelseÅrsak");
+        return builder;
+    }
+
+    public static OverføringBuilder overføring(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom, OverføringÅrsak overføringÅrsak) {
+        var builder = new Builder(fom, tom);
+        builder.stønadskontotype = Objects.requireNonNull(stønadskontotype, "stønadskontotype");
+        builder.overføringÅrsak = Objects.requireNonNull(overføringÅrsak, "overføringÅrsak");
+        return builder;
+    }
+
+    public static OppholdBuilder opphold(LocalDate fom, LocalDate tom, OppholdÅrsak oppholdÅrsak) {
+        var builder = new Builder(fom, tom);
+        builder.oppholdÅrsak = Objects.requireNonNull(oppholdÅrsak, "oppholdÅrsak");
+        builder.stønadskontotype = OppholdÅrsak.map(oppholdÅrsak);
+        return builder;
+    }
+
+    /**
+     * Stønadskontotype kan være null.
+     */
+    public static ManglendeSøktBuilder manglendeSøkt(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
+        var builder = new Builder(fom, tom);
+        builder.stønadskontotype = stønadskontotype;
+        builder.manglendeSøktPeriode = true;
+        return builder;
     }
 
     public OppgittPeriode kopiMedNyPeriode(LocalDate nyFom, LocalDate nyTom) {
-        var kopi = new OppgittPeriode(stønadskontotype, nyFom, nyTom, manglendeSøktPeriode, arbeidsprosent, gradertAktiviteter, overføringÅrsak,
-            samtidigUttaksprosent, flerbarnsdager, utsettelseÅrsak, oppholdÅrsak, senestMottattDato, tidligstMottattDato, morsAktivitet,
-            morsStillingsprosent, dokumentasjonVurdering);
+        var kopi = new Builder(this, nyFom, nyTom).build();
         kopi.aktiviteter = aktiviteter;
         return kopi;
     }
@@ -173,84 +192,6 @@ public final class OppgittPeriode extends LukketPeriode {
         return dokumentasjonVurdering;
     }
 
-    public static OppgittPeriode forManglendeSøkt(Stønadskontotype type, LocalDate fom, LocalDate tom) {
-        return new OppgittPeriode(type, fom, tom, true, null, Set.of(), null, null, false, null, null, null, null, null, null, null);
-    }
-
-    public static OppgittPeriode forUtsettelse(LocalDate fom,
-                                               LocalDate tom,
-                                               UtsettelseÅrsak utsettelseÅrsak,
-                                               LocalDate senestMottattDato,
-                                               LocalDate tidligstMottattDato,
-                                               MorsAktivitet morsAktivitet,
-                                               DokumentasjonVurdering dokumentasjonVurdering) {
-        return new OppgittPeriode(null, fom, tom, false, null, Set.of(), null, null, false, utsettelseÅrsak, null, senestMottattDato,
-            tidligstMottattDato, morsAktivitet, null, dokumentasjonVurdering);
-    }
-
-    public static OppgittPeriode forOverføring(Stønadskontotype stønadskontotype,
-                                               LocalDate fom,
-                                               LocalDate tom,
-                                               OverføringÅrsak overføringÅrsak,
-                                               LocalDate senestMottattDato,
-                                               LocalDate tidligstMottattDato,
-                                               DokumentasjonVurdering dokumentasjonVurdering) {
-        return new OppgittPeriode(stønadskontotype, fom, tom, false, null, Set.of(), overføringÅrsak, null, false, null, null, senestMottattDato,
-            tidligstMottattDato, null, null, dokumentasjonVurdering);
-    }
-
-    public static OppgittPeriode forGradertOverføring(Stønadskontotype stønadskontotype,
-                                                      LocalDate fom,
-                                                      LocalDate tom,
-                                                      OverføringÅrsak overføringÅrsak,
-                                                      BigDecimal arbeidsprosent,
-                                                      Set<AktivitetIdentifikator> gradertAktiviteter,
-                                                      LocalDate senestMottattDato,
-                                                      LocalDate tidligstMottattDato,
-                                                      DokumentasjonVurdering dokumentasjonVurdering) {
-        return new OppgittPeriode(stønadskontotype, fom, tom, false, arbeidsprosent, gradertAktiviteter, overføringÅrsak, null, false, null, null,
-            senestMottattDato, tidligstMottattDato, null, null, dokumentasjonVurdering);
-    }
-
-    public static OppgittPeriode forOpphold(LocalDate fom,
-                                            LocalDate tom,
-                                            OppholdÅrsak oppholdÅrsak,
-                                            LocalDate senestMottattDato,
-                                            LocalDate tidligstMottattDato) {
-        return new OppgittPeriode(OppholdÅrsak.map(oppholdÅrsak), fom, tom, false, null, Set.of(), null, null, false, null, oppholdÅrsak,
-            senestMottattDato, tidligstMottattDato, null, null, null);
-    }
-
-    public static OppgittPeriode forGradering(Stønadskontotype stønadskontotype,
-                                              LocalDate fom,
-                                              LocalDate tom,
-                                              BigDecimal arbeidsprosent,
-                                              SamtidigUttaksprosent samtidigUttaksprosent,
-                                              boolean flerbarnsdager,
-                                              Set<AktivitetIdentifikator> gradertAktiviteter,
-                                              LocalDate senestMottattDato,
-                                              LocalDate tidligstMottattDato,
-                                              MorsAktivitet morsAktivitet,
-                                              MorsStillingsprosent morsStillingsprosent,
-                                              DokumentasjonVurdering dokumentasjonVurdering) {
-        return new OppgittPeriode(stønadskontotype, fom, tom, false, arbeidsprosent, gradertAktiviteter, null, samtidigUttaksprosent, flerbarnsdager,
-            null, null, senestMottattDato, tidligstMottattDato, morsAktivitet, morsStillingsprosent, dokumentasjonVurdering);
-    }
-
-    public static OppgittPeriode forVanligPeriode(Stønadskontotype stønadskontotype,
-                                                  LocalDate fom,
-                                                  LocalDate tom,
-                                                  SamtidigUttaksprosent samtidigUttaksprosent,
-                                                  boolean flerbarnsdager,
-                                                  LocalDate senestMottattDato,
-                                                  LocalDate tidligstMottattDato,
-                                                  MorsAktivitet morsAktivitet,
-                                                  MorsStillingsprosent morsStillingsprosent,
-                                                  DokumentasjonVurdering dokumentasjonVurdering) {
-        return new OppgittPeriode(stønadskontotype, fom, tom, false, null, Set.of(), null, samtidigUttaksprosent, flerbarnsdager, null, null,
-            senestMottattDato, tidligstMottattDato, morsAktivitet, morsStillingsprosent, dokumentasjonVurdering);
-    }
-
     public boolean kreverSammenhengendeUttak(LocalDate sammenhengendeUttakTomDato) {
         return !getFom().isAfter(sammenhengendeUttakTomDato);
     }
@@ -288,5 +229,159 @@ public final class OppgittPeriode extends LukketPeriode {
 
     public MorsStillingsprosent getMorsStillingsprosent() {
         return morsStillingsprosent;
+    }
+
+    // Hver periodetype har sin egen builder, så kompilatoren hindrer felter som ikke hører til typen
+    public interface UttakBuilder {
+        UttakBuilder medGradering(BigDecimal arbeidsprosent, Set<AktivitetIdentifikator> gradertAktiviteter);
+
+        UttakBuilder medSamtidigUttaksprosent(SamtidigUttaksprosent samtidigUttaksprosent);
+
+        UttakBuilder medFlerbarnsdager(boolean flerbarnsdager);
+
+        UttakBuilder medSenestMottattDato(LocalDate senestMottattDato);
+
+        UttakBuilder medTidligstMottattDato(LocalDate tidligstMottattDato);
+
+        UttakBuilder medMorsAktivitet(MorsAktivitet morsAktivitet);
+
+        UttakBuilder medMorsStillingsprosent(MorsStillingsprosent morsStillingsprosent);
+
+        UttakBuilder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering);
+
+        OppgittPeriode build();
+    }
+
+    public interface OverføringBuilder {
+        OverføringBuilder medGradering(BigDecimal arbeidsprosent, Set<AktivitetIdentifikator> gradertAktiviteter);
+
+        OverføringBuilder medSenestMottattDato(LocalDate senestMottattDato);
+
+        OverføringBuilder medTidligstMottattDato(LocalDate tidligstMottattDato);
+
+        OverføringBuilder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering);
+
+        OppgittPeriode build();
+    }
+
+    public interface UtsettelseBuilder {
+        UtsettelseBuilder medSenestMottattDato(LocalDate senestMottattDato);
+
+        UtsettelseBuilder medTidligstMottattDato(LocalDate tidligstMottattDato);
+
+        UtsettelseBuilder medMorsAktivitet(MorsAktivitet morsAktivitet);
+
+        UtsettelseBuilder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering);
+
+        OppgittPeriode build();
+    }
+
+    public interface OppholdBuilder {
+        OppholdBuilder medSenestMottattDato(LocalDate senestMottattDato);
+
+        OppholdBuilder medTidligstMottattDato(LocalDate tidligstMottattDato);
+
+        OppgittPeriode build();
+    }
+
+    public interface ManglendeSøktBuilder {
+        OppgittPeriode build();
+    }
+
+    private static final class Builder implements UttakBuilder, OverføringBuilder, UtsettelseBuilder, OppholdBuilder, ManglendeSøktBuilder {
+
+        private final LocalDate fom;
+        private final LocalDate tom;
+        private Stønadskontotype stønadskontotype;
+        private BigDecimal arbeidsprosent;
+        private Set<AktivitetIdentifikator> gradertAktiviteter = Set.of();
+        private OverføringÅrsak overføringÅrsak;
+        private boolean flerbarnsdager;
+        private SamtidigUttaksprosent samtidigUttaksprosent;
+        private UtsettelseÅrsak utsettelseÅrsak;
+        private OppholdÅrsak oppholdÅrsak;
+        private boolean manglendeSøktPeriode;
+        private LocalDate senestMottattDato;
+        private LocalDate tidligstMottattDato;
+        private MorsAktivitet morsAktivitet;
+        private MorsStillingsprosent morsStillingsprosent;
+        private DokumentasjonVurdering dokumentasjonVurdering;
+
+        private Builder(LocalDate fom, LocalDate tom) {
+            this.fom = fom;
+            this.tom = tom;
+        }
+
+        private Builder(OppgittPeriode fra, LocalDate fom, LocalDate tom) {
+            this(fom, tom);
+            this.stønadskontotype = fra.stønadskontotype;
+            this.arbeidsprosent = fra.arbeidsprosent;
+            this.gradertAktiviteter = fra.gradertAktiviteter;
+            this.overføringÅrsak = fra.overføringÅrsak;
+            this.flerbarnsdager = fra.flerbarnsdager;
+            this.samtidigUttaksprosent = fra.samtidigUttaksprosent;
+            this.utsettelseÅrsak = fra.utsettelseÅrsak;
+            this.oppholdÅrsak = fra.oppholdÅrsak;
+            this.manglendeSøktPeriode = fra.manglendeSøktPeriode;
+            this.senestMottattDato = fra.senestMottattDato;
+            this.tidligstMottattDato = fra.tidligstMottattDato;
+            this.morsAktivitet = fra.morsAktivitet;
+            this.morsStillingsprosent = fra.morsStillingsprosent;
+            this.dokumentasjonVurdering = fra.dokumentasjonVurdering;
+        }
+
+        @Override
+        public Builder medGradering(BigDecimal arbeidsprosent, Set<AktivitetIdentifikator> gradertAktiviteter) {
+            this.arbeidsprosent = arbeidsprosent;
+            this.gradertAktiviteter = Objects.requireNonNull(gradertAktiviteter, "gradertAktiviteter");
+            return this;
+        }
+
+        @Override
+        public Builder medSamtidigUttaksprosent(SamtidigUttaksprosent samtidigUttaksprosent) {
+            this.samtidigUttaksprosent = samtidigUttaksprosent;
+            return this;
+        }
+
+        @Override
+        public Builder medFlerbarnsdager(boolean flerbarnsdager) {
+            this.flerbarnsdager = flerbarnsdager;
+            return this;
+        }
+
+        @Override
+        public Builder medSenestMottattDato(LocalDate senestMottattDato) {
+            this.senestMottattDato = senestMottattDato;
+            return this;
+        }
+
+        @Override
+        public Builder medTidligstMottattDato(LocalDate tidligstMottattDato) {
+            this.tidligstMottattDato = tidligstMottattDato;
+            return this;
+        }
+
+        @Override
+        public Builder medMorsAktivitet(MorsAktivitet morsAktivitet) {
+            this.morsAktivitet = morsAktivitet;
+            return this;
+        }
+
+        @Override
+        public Builder medMorsStillingsprosent(MorsStillingsprosent morsStillingsprosent) {
+            this.morsStillingsprosent = morsStillingsprosent;
+            return this;
+        }
+
+        @Override
+        public Builder medDokumentasjonVurdering(DokumentasjonVurdering dokumentasjonVurdering) {
+            this.dokumentasjonVurdering = dokumentasjonVurdering;
+            return this;
+        }
+
+        @Override
+        public OppgittPeriode build() {
+            return new OppgittPeriode(this);
+        }
     }
 }

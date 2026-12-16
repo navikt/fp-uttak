@@ -182,7 +182,7 @@ class ManglendeSøktePerioderForSammenhengendeUttakTjenesteTest {
     }
 
     private OppgittPeriode oppgittPeriode(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
-        return OppgittPeriode.forVanligPeriode(stønadskontotype, fom, tom, null, false, null, null, null, null, null);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, fom, tom).build();
     }
 
     @Test
@@ -374,8 +374,8 @@ class ManglendeSøktePerioderForSammenhengendeUttakTjenesteTest {
                 .oppgittPeriode(oppgittPeriode(FORELDREPENGER_FØR_FØDSEL, søknadsperiodeFom, familiehendelse.minusDays(1)))
                 .oppgittPeriode(oppgittPeriode(MØDREKVOTE, familiehendelse, familiehendelse.plusWeeks(3)))
                 .oppgittPeriode(
-                    OppgittPeriode.forUtsettelse(familiehendelse.plusWeeks(6).plusDays(1), familiehendelse.plusWeeks(8), UtsettelseÅrsak.ARBEID, null,
-                        null, null, null)))
+                    OppgittPeriode.utsettelse(familiehendelse.plusWeeks(6).plusDays(1), familiehendelse.plusWeeks(8), UtsettelseÅrsak.ARBEID)
+                        .build()))
             .behandling(morBehandling())
             .rettOgOmsorg(new RettOgOmsorg.Builder().rettighetstype(Rettighetstype.BEGGE_RETT))
             .opptjening(new Opptjening.Builder().skjæringstidspunkt(søknadsperiodeFom))
@@ -745,8 +745,9 @@ class ManglendeSøktePerioderForSammenhengendeUttakTjenesteTest {
     void skal_ikke_opprette_manglende_søkt_før_endringsdato() {
         var fødselsdato = LocalDate.of(2018, 6, 13);
 
-        var oppgittPeriode = OppgittPeriode.forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(20), fødselsdato.plusWeeks(22), null, false,
-            fødselsdato.plusWeeks(17), null, null, null, null);
+        var oppgittPeriode = OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(20), fødselsdato.plusWeeks(22))
+            .medSenestMottattDato(fødselsdato.plusWeeks(17))
+            .build();
         var grunnlag = grunnlagMedKontoer().datoer(new Datoer.Builder().fødsel(fødselsdato))
             .søknad(new Søknad.Builder().oppgittPeriode(oppgittPeriode))
             .opptjening(new Opptjening.Builder().skjæringstidspunkt(fødselsdato.plusWeeks(7)))

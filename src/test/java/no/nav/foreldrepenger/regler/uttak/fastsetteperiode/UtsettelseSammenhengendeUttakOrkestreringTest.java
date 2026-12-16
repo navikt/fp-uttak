@@ -543,8 +543,10 @@ class UtsettelseSammenhengendeUttakOrkestreringTest extends FastsettePerioderReg
     @Test
     void utsettelse_før_søknad_mottatt_dato_skal_innvilges() {
         var fødselsdato = LocalDate.of(2019, 7, 1);
-        var utsettelse = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10), FERIE, fødselsdato.plusWeeks(8),
-            fødselsdato.plusWeeks(8), null, null);
+        var utsettelse = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10), FERIE)
+            .medSenestMottattDato(fødselsdato.plusWeeks(8))
+            .medTidligstMottattDato(fødselsdato.plusWeeks(8))
+            .build();
         var grunnlag = basicUtsettelseGrunnlag(fødselsdato).søknad(
             fødselSøknad().oppgittPeriode(oppgittPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1))).oppgittPeriode(utsettelse));
 
@@ -560,8 +562,10 @@ class UtsettelseSammenhengendeUttakOrkestreringTest extends FastsettePerioderReg
         var fødselsdato = LocalDate.of(2019, 7, 1);
         var tidligstMottattDato = fødselsdato;
         var senestMottattDato = fødselsdato.plusWeeks(8);
-        var utsettelse = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10), FERIE, senestMottattDato,
-            tidligstMottattDato, null, null);
+        var utsettelse = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10), FERIE)
+            .medSenestMottattDato(senestMottattDato)
+            .medTidligstMottattDato(tidligstMottattDato)
+            .build();
         var grunnlag = basicUtsettelseGrunnlag(fødselsdato).søknad(
             fødselSøknad().oppgittPeriode(oppgittPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1))).oppgittPeriode(utsettelse));
 
@@ -738,7 +742,12 @@ class UtsettelseSammenhengendeUttakOrkestreringTest extends FastsettePerioderReg
         var fom = fødselsdato.plusWeeks(6);
         var tom = fødselsdato.plusWeeks(9);
         //Skal gå tom for dager
-        var utsettelse = OppgittPeriode.forUtsettelse(fom, tom, ARBEID, fødselsdato, fødselsdato, MorsAktivitet.ARBEID, MORS_AKTIVITET_IKKE_GODKJENT);
+        var utsettelse = OppgittPeriode.utsettelse(fom, tom, ARBEID)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .medDokumentasjonVurdering(MORS_AKTIVITET_IKKE_GODKJENT)
+            .build();
         var grunnlag = basicGrunnlagFar(fødselsdato).rettOgOmsorg(bareFarRett())
             .kontoer(new Kontoer.Builder().konto(new Konto.Builder().trekkdager(10).type(FORELDREPENGER)))
             .søknad(new Søknad.Builder().type(FØDSEL).oppgittPeriode(utsettelse));
@@ -764,16 +773,32 @@ class UtsettelseSammenhengendeUttakOrkestreringTest extends FastsettePerioderReg
     @Test
     void bfhr_utsettelse_som_trenger_dok_og_aktivitetskrav_vurdering_skal_gå_til_manuell() {
         var fødselsdato = LocalDate.of(2019, 10, 10);
-        var periode = OppgittPeriode.forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10).minusDays(1), null, false,
-            fødselsdato, fødselsdato, MorsAktivitet.ARBEID, null, MORS_AKTIVITET_GODKJENT);
-        var sykdom = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(11).minusDays(1), SYKDOM_SKADE, fødselsdato,
-            fødselsdato, MorsAktivitet.ARBEID, SYKDOM_SØKER_GODKJENT);
+        var periode = OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10).minusDays(1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .medDokumentasjonVurdering(MORS_AKTIVITET_GODKJENT)
+            .build();
+        var sykdom = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(11).minusDays(1), SYKDOM_SKADE)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .medDokumentasjonVurdering(SYKDOM_SØKER_GODKJENT)
+            .build();
 
-        var innleggelse = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(11), fødselsdato.plusWeeks(12).minusDays(1), INNLAGT_SØKER, fødselsdato,
-            fødselsdato, MorsAktivitet.UTDANNING, INNLEGGELSE_SØKER_GODKJENT);
+        var innleggelse = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(11), fødselsdato.plusWeeks(12).minusDays(1), INNLAGT_SØKER)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(MorsAktivitet.UTDANNING)
+            .medDokumentasjonVurdering(INNLEGGELSE_SØKER_GODKJENT)
+            .build();
 
-        var sykdomBarn = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(12), fødselsdato.plusWeeks(13).minusDays(1), INNLAGT_BARN, fødselsdato,
-            fødselsdato, MorsAktivitet.INTROPROG, INNLEGGELSE_BARN_GODKJENT);
+        var sykdomBarn = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(12), fødselsdato.plusWeeks(13).minusDays(1), INNLAGT_BARN)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(MorsAktivitet.INTROPROG)
+            .medDokumentasjonVurdering(INNLEGGELSE_BARN_GODKJENT)
+            .build();
 
         var grunnlag = basicGrunnlagFar(fødselsdato).kontoer(new Kontoer.Builder().konto(konto(FORELDREPENGER, 100)))
             .rettOgOmsorg(bareFarRett())

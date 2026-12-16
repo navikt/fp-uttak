@@ -495,11 +495,11 @@ class ToParterOrkestreringTest extends FastsettePerioderRegelOrkestreringTestBas
             .rettOgOmsorg(beggeRett())
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
                 .oppgittPeriode(oppgittPeriode(FEDREKVOTE, fødselsdato.plusWeeks(14), fødselsdato.plusWeeks(15).minusDays(1)))
-                .oppgittPeriode(OppgittPeriode.forOpphold(fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(16).minusDays(1),
-                    OppholdÅrsak.FELLESPERIODE_ANNEN_FORELDER, null, null))
+                .oppgittPeriode(OppgittPeriode.opphold(fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(16).minusDays(1), OppholdÅrsak.FELLESPERIODE_ANNEN_FORELDER)
+                    .build())
                 .oppgittPeriode(
-                    OppgittPeriode.forOpphold(fødselsdato.plusWeeks(16), fødselsdato.plusWeeks(20), OppholdÅrsak.FELLESPERIODE_ANNEN_FORELDER, null,
-                        null)));
+                    OppgittPeriode.opphold(fødselsdato.plusWeeks(16), fødselsdato.plusWeeks(20), OppholdÅrsak.FELLESPERIODE_ANNEN_FORELDER)
+                        .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -528,8 +528,8 @@ class ToParterOrkestreringTest extends FastsettePerioderRegelOrkestreringTestBas
             .rettOgOmsorg(beggeRett())
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
                 .oppgittPeriode(oppgittPeriode(FEDREKVOTE, fødselsdato.plusWeeks(14), fødselsdato.plusWeeks(15).minusDays(1)))
-                .oppgittPeriode(OppgittPeriode.forOpphold(annenpartPeriodeUtenTrekkdager.getFom(), annenpartPeriodeUtenTrekkdager.getTom(),
-                    OppholdÅrsak.FELLESPERIODE_ANNEN_FORELDER, null, null)));
+                .oppgittPeriode(OppgittPeriode.opphold(annenpartPeriodeUtenTrekkdager.getFom(), annenpartPeriodeUtenTrekkdager.getTom(), OppholdÅrsak.FELLESPERIODE_ANNEN_FORELDER)
+                    .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -554,8 +554,8 @@ class ToParterOrkestreringTest extends FastsettePerioderRegelOrkestreringTestBas
             .rettOgOmsorg(beggeRett())
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
                 .oppgittPeriode(oppgittPeriode(FEDREKVOTE, fødselsdato.plusWeeks(14), fødselsdato.plusWeeks(15).minusDays(1)))
-                .oppgittPeriode(OppgittPeriode.forOpphold(annenpartPeriodeUtsettelse.getFom(), annenpartPeriodeUtsettelse.getTom(),
-                    OppholdÅrsak.FELLESPERIODE_ANNEN_FORELDER, null, null)));
+                .oppgittPeriode(OppgittPeriode.opphold(annenpartPeriodeUtsettelse.getFom(), annenpartPeriodeUtsettelse.getTom(), OppholdÅrsak.FELLESPERIODE_ANNEN_FORELDER)
+                    .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 

@@ -50,8 +50,7 @@ class SjekkOmTomForAlleSineKontoerTest {
         var periodeStart = LocalDate.of(2018, 1, 8);
         var periodeSlutt = periodeStart.plusWeeks(6);
 
-        var uttakPeriode = OppgittPeriode.forVanligPeriode(Stønadskontotype.MØDREKVOTE, periodeStart, periodeSlutt, null, false, null, null, null,
-            null, null);
+        var uttakPeriode = OppgittPeriode.vanligPeriode(Stønadskontotype.MØDREKVOTE, periodeStart, periodeSlutt).build();
         var kontoer = new Kontoer.Builder().konto(new Konto.Builder().type(Stønadskontotype.MØDREKVOTE).trekkdager(15 * 5))
             .konto(new Konto.Builder().type(Stønadskontotype.FELLESPERIODE).trekkdager(10 * 5));
         var grunnlag = RegelGrunnlagTestBuilder.create()

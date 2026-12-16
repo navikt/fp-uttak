@@ -86,8 +86,11 @@ class FellesperiodeOrkestreringTest extends FastsettePerioderRegelOrkestreringTe
 
     @Test
     void fellesperiode_far_blir_innvilget_pga_oppfyller_aktivitetskravet_register() {
-        var oppgittPeriode = OppgittPeriode.forVanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1),
-            null, false, fødselsdato, fødselsdato, MorsAktivitet.ARBEID, null, null);
+        var oppgittPeriode = OppgittPeriode.vanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .build();
         var søknad = søknad(Søknadstype.FØDSEL, oppgittPeriode);
         var annenPart = new AnnenPart.Builder().aktivitetskravGrunnlag(new AktivitetskravGrunnlag(List.of(
             new AktivitetskravArbeidPeriode(oppgittPeriode.getFom().minusYears(1), oppgittPeriode.getFom().plusWeeks(1).minusDays(1),
@@ -113,8 +116,12 @@ class FellesperiodeOrkestreringTest extends FastsettePerioderRegelOrkestreringTe
 
     @Test
     void fellesperiode_far_blir_avslått_hvis_oppfyller_aktivitetskravet_register_men_har_annen_dokvurdering() {
-        var oppgittPeriode = OppgittPeriode.forVanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1), null,
-            false, fødselsdato, fødselsdato, MorsAktivitet.ARBEID, null, DokumentasjonVurdering.MORS_AKTIVITET_IKKE_GODKJENT);
+        var oppgittPeriode = OppgittPeriode.vanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .medDokumentasjonVurdering(DokumentasjonVurdering.MORS_AKTIVITET_IKKE_GODKJENT)
+            .build();
         var søknad = søknad(Søknadstype.FØDSEL, oppgittPeriode);
         var annenPart = new AnnenPart.Builder().aktivitetskravGrunnlag(new AktivitetskravGrunnlag(
             List.of(new AktivitetskravArbeidPeriode(oppgittPeriode.getFom().minusYears(1), oppgittPeriode.getFom().plusYears(1).minusDays(1), 100))));
@@ -130,8 +137,11 @@ class FellesperiodeOrkestreringTest extends FastsettePerioderRegelOrkestreringTe
 
     @Test
     void fellesperiode_far_blir_innvilget_pga_oppfyller_aktivitetskravet_register_mor_flere_arbeidsforhold() {
-        var oppgittPeriode = OppgittPeriode.forVanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1), null,
-            false, fødselsdato, fødselsdato, MorsAktivitet.ARBEID, null, null);
+        var oppgittPeriode = OppgittPeriode.vanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .build();
         var søknad = søknad(Søknadstype.FØDSEL, oppgittPeriode);
         var annenPart = new AnnenPart.Builder().aktivitetskravGrunnlag(new AktivitetskravGrunnlag(
             List.of(new AktivitetskravArbeidPeriode(oppgittPeriode.getFom().minusYears(1), oppgittPeriode.getTom().plusYears(1), 40),
@@ -237,11 +247,9 @@ class FellesperiodeOrkestreringTest extends FastsettePerioderRegelOrkestreringTe
         var grunnlag = basicGrunnlagMor().datoer(new Datoer.Builder().termin(termin).fødsel(termin.plusWeeks(2)))
             .søknad(new Søknad.Builder().type(Søknadstype.TERMIN)
                 .oppgittePerioder(List.of(
-                    OppgittPeriode.forVanligPeriode(FELLESPERIODE, termin.minusWeeks(15), termin.minusWeeks(3).minusDays(1), null, false, null, null,
-                        null, null, null),
-                    OppgittPeriode.forVanligPeriode(FORELDREPENGER_FØR_FØDSEL, termin.minusWeeks(3), termin.minusDays(1), null, false, null, null,
-                        null, null, null),
-                    OppgittPeriode.forVanligPeriode(MØDREKVOTE, termin, termin.plusWeeks(4), null, false, null, null, null, null, null))));
+                    OppgittPeriode.vanligPeriode(FELLESPERIODE, termin.minusWeeks(15), termin.minusWeeks(3).minusDays(1)).build(),
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER_FØR_FØDSEL, termin.minusWeeks(3), termin.minusDays(1)).build(),
+                    OppgittPeriode.vanligPeriode(MØDREKVOTE, termin, termin.plusWeeks(4)).build())));
 
         var resultater = fastsettPerioder(grunnlag);
 
@@ -260,11 +268,9 @@ class FellesperiodeOrkestreringTest extends FastsettePerioderRegelOrkestreringTe
         var grunnlag = basicGrunnlagMor().datoer(new Datoer.Builder().termin(termin).fødsel(termin.plusWeeks(2)))
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
                 .oppgittePerioder(List.of(
-                    OppgittPeriode.forVanligPeriode(FELLESPERIODE, termin.minusWeeks(12), termin.minusWeeks(3).minusDays(1), null, false, null, null,
-                        null, null, null),
-                    OppgittPeriode.forVanligPeriode(FORELDREPENGER_FØR_FØDSEL, termin.minusWeeks(3), termin.minusDays(1), null, false, null, null,
-                        null, null, null),
-                    OppgittPeriode.forVanligPeriode(MØDREKVOTE, termin, termin.plusWeeks(4), null, false, null, null, null, null, null))));
+                    OppgittPeriode.vanligPeriode(FELLESPERIODE, termin.minusWeeks(12), termin.minusWeeks(3).minusDays(1)).build(),
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER_FØR_FØDSEL, termin.minusWeeks(3), termin.minusDays(1)).build(),
+                    OppgittPeriode.vanligPeriode(MØDREKVOTE, termin, termin.plusWeeks(4)).build())));
 
         var resultater = fastsettPerioder(grunnlag);
 
