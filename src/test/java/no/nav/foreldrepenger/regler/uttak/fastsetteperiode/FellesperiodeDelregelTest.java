@@ -449,8 +449,12 @@ class FellesperiodeDelregelTest {
                                                  SamtidigUttaksprosent samtidigUttaksprosent,
                                                  boolean flerbarnsdager,
                                                  DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forGradering(FELLESPERIODE, fom, tom, BigDecimal.TEN, samtidigUttaksprosent, flerbarnsdager,
-            Set.of(AktivitetIdentifikator.forFrilans()), null, null, null, null, dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(FELLESPERIODE, fom, tom)
+            .medGradering(BigDecimal.TEN, Set.of(AktivitetIdentifikator.forFrilans()))
+            .medSamtidigUttaksprosent(samtidigUttaksprosent)
+            .medFlerbarnsdager(flerbarnsdager)
+            .medDokumentasjonVurdering(dokumentasjonVurdering)
+            .build();
     }
 
     private Søknad.Builder søknad(OppgittPeriode søknadsperiode) {
@@ -479,8 +483,11 @@ class FellesperiodeDelregelTest {
                                           SamtidigUttaksprosent samtidigUttaksprosent,
                                           boolean flerbarnsdager,
                                           DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forVanligPeriode(FELLESPERIODE, fom, tom, samtidigUttaksprosent, flerbarnsdager, null, null, null, null,
-            dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(FELLESPERIODE, fom, tom)
+            .medSamtidigUttaksprosent(samtidigUttaksprosent)
+            .medFlerbarnsdager(flerbarnsdager)
+            .medDokumentasjonVurdering(dokumentasjonVurdering)
+            .build();
     }
 
     private void assertInnvilget(FastsettePerioderRegelresultat regelresultat, InnvilgetÅrsak innvilgetÅrsak) {

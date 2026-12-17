@@ -47,7 +47,7 @@ final class DelRegelTestUtil {
                                              LocalDate tom,
                                              OverføringÅrsak årsak,
                                              DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forOverføring(stønadskontotype, fom, tom, årsak, null, null, dokumentasjonVurdering);
+        return OppgittPeriode.overføring(stønadskontotype, fom, tom, årsak).medDokumentasjonVurdering(dokumentasjonVurdering).build();
     }
 
     static OppgittPeriode gradertPeriode(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
@@ -66,8 +66,10 @@ final class DelRegelTestUtil {
                                          LocalDate tom,
                                          Set<AktivitetIdentifikator> gradertAktiviteter,
                                          DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forGradering(stønadskontotype, fom, tom, BigDecimal.TEN, null, false, gradertAktiviteter, null, null, null, null,
-            dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, fom, tom)
+            .medGradering(BigDecimal.TEN, gradertAktiviteter)
+            .medDokumentasjonVurdering(dokumentasjonVurdering)
+            .build();
     }
 
     static OppgittPeriode oppgittPeriode(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom) {
@@ -78,17 +80,17 @@ final class DelRegelTestUtil {
                                          LocalDate fom,
                                          LocalDate tom,
                                          DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forVanligPeriode(stønadskontotype, fom, tom, null, false, null, null, null, null, dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, fom, tom).medDokumentasjonVurdering(dokumentasjonVurdering).build();
     }
 
     static OppgittPeriode oppholdPeriode(LocalDate fom, LocalDate tom, OppholdÅrsak årsak) {
-        return OppgittPeriode.forOpphold(fom, tom, årsak, null, null);
+        return OppgittPeriode.opphold(fom, tom, årsak).build();
     }
 
     static OppgittPeriode utsettelsePeriode(LocalDate fom,
                                             LocalDate tom,
                                             UtsettelseÅrsak utsettelsesÅrsak,
                                             DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forUtsettelse(fom, tom, utsettelsesÅrsak, null, null, null, dokumentasjonVurdering);
+        return OppgittPeriode.utsettelse(fom, tom, utsettelsesÅrsak).medDokumentasjonVurdering(dokumentasjonVurdering).build();
     }
 }

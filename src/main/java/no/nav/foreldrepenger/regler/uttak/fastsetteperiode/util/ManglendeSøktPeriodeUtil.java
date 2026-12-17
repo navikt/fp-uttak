@@ -82,7 +82,7 @@ final class ManglendeSøktPeriodeUtil {
     }
 
     static OppgittPeriode lagManglendeSøktPeriode(LocalDate hullFom, LocalDate hullTom, Stønadskontotype type) {
-        return OppgittPeriode.forManglendeSøkt(type, hullFom, hullTom);
+        return OppgittPeriode.manglendeSøkt(type, hullFom, hullTom);
     }
 
     static Optional<OppgittPeriode> fjernPerioderFørEndringsdatoVedRevurdering(OppgittPeriode msp, RegelGrunnlag grunnlag) {

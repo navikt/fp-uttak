@@ -141,7 +141,7 @@ class SjekkGyldigGrunnForTidligOppstartDelRegelTest {
     }
 
     private OppgittPeriode oppgittPeriode(LocalDate fom, LocalDate tom, DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forVanligPeriode(FEDREKVOTE, fom, tom, null, false, null, null, null, null, dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(FEDREKVOTE, fom, tom).medDokumentasjonVurdering(dokumentasjonVurdering).build();
     }
 
     @Test

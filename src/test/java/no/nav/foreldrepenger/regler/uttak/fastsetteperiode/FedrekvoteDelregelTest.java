@@ -112,8 +112,9 @@ class FedrekvoteDelregelTest {
     void UT1025_far_førUke7_etterTermin_utenGyldigGrunn_ikkeOmsorg_flerbarnsdager() {
         var fødselsdato = LocalDate.of(2018, 1, 1);
 
-        var oppgittPeriode = OppgittPeriode.forVanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(3), fødselsdato.plusWeeks(4), null, true, null, null,
-            null, null, null);
+        var oppgittPeriode = OppgittPeriode.vanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(3), fødselsdato.plusWeeks(4))
+            .medFlerbarnsdager(true)
+            .build();
         var arbeidsforhold = new Arbeidsforhold(ARBEIDSFORHOLD_1);
         var grunnlag = basicGrunnlagFar(fødselsdato).rettOgOmsorg(
                 new RettOgOmsorg.Builder().samtykke(true).rettighetstype(Rettighetstype.BEGGE_RETT).harOmsorg(false))
@@ -302,8 +303,8 @@ class FedrekvoteDelregelTest {
     void opphold_fedrekvote_annenforelder() {
         var fødselsdato = LocalDate.of(2018, 1, 1);
 
-        var periode = OppgittPeriode.forOpphold(fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(15).plusWeeks(15),
-            OppholdÅrsak.FEDREKVOTE_ANNEN_FORELDER, null, null);
+        var periode = OppgittPeriode.opphold(fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(15).plusWeeks(15), OppholdÅrsak.FEDREKVOTE_ANNEN_FORELDER)
+            .build();
         var kontoer = new Kontoer.Builder().konto(new Konto.Builder().trekkdager(1000).type(Stønadskontotype.MØDREKVOTE))
             .konto(new Konto.Builder().trekkdager(1000).type(Stønadskontotype.FEDREKVOTE));
         var grunnlag = basicGrunnlagMor(fødselsdato).søknad(new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittePerioder(List.of(periode)))
@@ -319,8 +320,8 @@ class FedrekvoteDelregelTest {
     void opphold_fedrekvote_annenforelder_tom_for_konto() {
         var fødselsdato = LocalDate.of(2018, 1, 1);
 
-        var periode = OppgittPeriode.forOpphold(fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(15).plusWeeks(15),
-            OppholdÅrsak.FEDREKVOTE_ANNEN_FORELDER, null, null);
+        var periode = OppgittPeriode.opphold(fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(15).plusWeeks(15), OppholdÅrsak.FEDREKVOTE_ANNEN_FORELDER)
+            .build();
         var kontoer = new Kontoer.Builder().konto(new Konto.Builder().trekkdager(1000).type(Stønadskontotype.MØDREKVOTE))
             .konto(new Konto.Builder().trekkdager(0).type(Stønadskontotype.FEDREKVOTE));
         var grunnlag = basicGrunnlagMor(fødselsdato).søknad(new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittePerioder(List.of(periode)))

@@ -54,8 +54,9 @@ class MødrekvoteOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
     void overføring_av_mødrekvote_grunnet_sykdom_skade_skal_innvilges() {
         var fødselsdato = LocalDate.of(2018, 1, 1);
         var grunnlag = basicGrunnlagFar(fødselsdato).søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-            .oppgittPeriode(OppgittPeriode.forOverføring(Stønadskontotype.MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(1),
-                OverføringÅrsak.SYKDOM_ELLER_SKADE, null, null, SYKDOM_ANNEN_FORELDER_GODKJENT))
+            .oppgittPeriode(OppgittPeriode.overføring(Stønadskontotype.MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(1), OverføringÅrsak.SYKDOM_ELLER_SKADE)
+                .medDokumentasjonVurdering(SYKDOM_ANNEN_FORELDER_GODKJENT)
+                .build())
             .oppgittPeriode(oppgittPeriode(Stønadskontotype.FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12).minusDays(1))));
 
         var perioder = fastsettPerioder(grunnlag);
@@ -88,8 +89,8 @@ class MødrekvoteOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
         var fødselsdato = LocalDate.of(2018, 1, 1);
         var grunnlag = basicGrunnlagFar(fødselsdato)
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forOverføring(Stønadskontotype.MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(1),
-                    OverføringÅrsak.SYKDOM_ELLER_SKADE, null, null, null))
+                .oppgittPeriode(OppgittPeriode.overføring(Stønadskontotype.MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(1), OverføringÅrsak.SYKDOM_ELLER_SKADE)
+                    .build())
                 .oppgittPeriode(oppgittPeriode(Stønadskontotype.FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12).minusDays(1))));
 
         var perioder = fastsettPerioder(grunnlag);
@@ -105,8 +106,8 @@ class MødrekvoteOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
     void overføring_av_mødrekvote_ikke_dokumentert_skal_til_avslag() {
         var fødselsdato = LocalDate.of(2018, 1, 1);
         var grunnlag = basicGrunnlagFar(fødselsdato).søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-            .oppgittPeriode(OppgittPeriode.forOverføring(Stønadskontotype.MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(1),
-                OverføringÅrsak.SYKDOM_ELLER_SKADE, null, null, null))
+            .oppgittPeriode(OppgittPeriode.overføring(Stønadskontotype.MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(1), OverføringÅrsak.SYKDOM_ELLER_SKADE)
+                .build())
             .oppgittPeriode(oppgittPeriode(Stønadskontotype.FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12).minusDays(1))));
 
         var perioder = fastsettPerioder(grunnlag);
@@ -138,8 +139,9 @@ class MødrekvoteOrkestreringTest extends FastsettePerioderRegelOrkestreringTest
         var grunnlag = basicGrunnlagFar(fødselsdato).rettOgOmsorg(
                 new RettOgOmsorg.Builder().samtykke(true).rettighetstype(Rettighetstype.BEGGE_RETT).harOmsorg(false))
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forOverføring(Stønadskontotype.MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(1),
-                    OverføringÅrsak.SYKDOM_ELLER_SKADE, null, null, SYKDOM_ANNEN_FORELDER_GODKJENT))
+                .oppgittPeriode(OppgittPeriode.overføring(Stønadskontotype.MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(1), OverføringÅrsak.SYKDOM_ELLER_SKADE)
+                    .medDokumentasjonVurdering(SYKDOM_ANNEN_FORELDER_GODKJENT)
+                    .build())
                 .oppgittPeriode(oppgittPeriode(Stønadskontotype.FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12).minusDays(1))));
 
         var perioder = fastsettPerioder(grunnlag);

@@ -198,8 +198,12 @@ class UtbetalingsgradOrkestreringTest extends FastsettePerioderRegelOrkestrering
         var grunnlag = basicGrunnlag();
         leggPåKvoter(grunnlag);
         var mødrekvote = oppgittPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1));
-        var gradertFellesperiode = OppgittPeriode.forGradering(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1),
-            graderingArbeidstidsprosent, SamtidigUttaksprosent.TEN, false, aktiviteter, null, null, MorsAktivitet.ARBEID, new MorsStillingsprosent(50), null);
+        var gradertFellesperiode = OppgittPeriode.vanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1))
+            .medGradering(graderingArbeidstidsprosent, aktiviteter)
+            .medSamtidigUttaksprosent(SamtidigUttaksprosent.TEN)
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .medMorsStillingsprosent(new MorsStillingsprosent(50))
+            .build();
         grunnlag.datoer(new Datoer.Builder().fødsel(fødselsdato))
             .rettOgOmsorg(beggeRett())
             .behandling(morBehandling())
@@ -222,8 +226,11 @@ class UtbetalingsgradOrkestreringTest extends FastsettePerioderRegelOrkestrering
         var grunnlag = basicGrunnlag();
         leggPåKvoter(grunnlag);
         var mødrekvote = oppgittPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1));
-        var gradertFellesperiode = OppgittPeriode.forVanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1),
-            SamtidigUttaksprosent.TEN, false, null, null, MorsAktivitet.ARBEID, new MorsStillingsprosent(50), null);
+        var gradertFellesperiode = OppgittPeriode.vanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1))
+            .medSamtidigUttaksprosent(SamtidigUttaksprosent.TEN)
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .medMorsStillingsprosent(new MorsStillingsprosent(50))
+            .build();
         grunnlag.datoer(new Datoer.Builder().fødsel(fødselsdato))
             .rettOgOmsorg(beggeRett())
             .behandling(morBehandling())
@@ -246,8 +253,10 @@ class UtbetalingsgradOrkestreringTest extends FastsettePerioderRegelOrkestrering
         var grunnlag = basicGrunnlag();
         leggPåKvoter(grunnlag);
         var mødrekvote = oppgittPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1));
-        var gradertFellesperiode = OppgittPeriode.forVanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1),
-            null, false, null, null, MorsAktivitet.ARBEID, new MorsStillingsprosent(50), null);
+        var gradertFellesperiode = OppgittPeriode.vanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8).minusDays(1))
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .medMorsStillingsprosent(new MorsStillingsprosent(50))
+            .build();
         grunnlag.datoer(new Datoer.Builder().fødsel(fødselsdato))
             .rettOgOmsorg(beggeRett())
             .behandling(morBehandling())

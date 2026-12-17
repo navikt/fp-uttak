@@ -123,12 +123,15 @@ abstract class FastsettePerioderRegelOrkestreringTestBase {
                                   boolean flerbarnsdager,
                                   SamtidigUttaksprosent samtidigUttaksprosent,
                                   DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forVanligPeriode(stønadskontotype, fom, tom, samtidigUttaksprosent, flerbarnsdager, null, null, null, null,
-            dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, fom, tom)
+            .medSamtidigUttaksprosent(samtidigUttaksprosent)
+            .medFlerbarnsdager(flerbarnsdager)
+            .medDokumentasjonVurdering(dokumentasjonVurdering)
+            .build();
     }
 
     OppgittPeriode oppgittPeriode(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom, DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forVanligPeriode(stønadskontotype, fom, tom, null, false, null, null, null, null, dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, fom, tom).medDokumentasjonVurdering(dokumentasjonVurdering).build();
     }
 
     OppgittPeriode gradertoppgittPeriode(Stønadskontotype stønadskontotype, LocalDate fom, LocalDate tom, BigDecimal arbeidsprosent) {
@@ -140,7 +143,7 @@ abstract class FastsettePerioderRegelOrkestreringTestBase {
                                          LocalDate tom,
                                          BigDecimal arbeidsprosent,
                                          Set<AktivitetIdentifikator> gradertAktiviteter) {
-        return OppgittPeriode.forGradering(stønadskontotype, fom, tom, arbeidsprosent, null, false, gradertAktiviteter, null, null, null, null, null);
+        return OppgittPeriode.vanligPeriode(stønadskontotype, fom, tom).medGradering(arbeidsprosent, gradertAktiviteter).build();
     }
 
     RegelGrunnlag.Builder basicGrunnlagMor(LocalDate fødselsdato) {
@@ -192,7 +195,10 @@ abstract class FastsettePerioderRegelOrkestreringTestBase {
                                      UtsettelseÅrsak utsettelseÅrsak,
                                      MorsAktivitet morsAktivitet,
                                      DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forUtsettelse(fom, tom, utsettelseÅrsak, null, null, morsAktivitet, dokumentasjonVurdering);
+        return OppgittPeriode.utsettelse(fom, tom, utsettelseÅrsak)
+            .medMorsAktivitet(morsAktivitet)
+            .medDokumentasjonVurdering(dokumentasjonVurdering)
+            .build();
     }
 
     Inngangsvilkår.Builder oppfyltAlleVilkår() {

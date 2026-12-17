@@ -90,8 +90,9 @@ class AdopsjonOrkestreringTest extends FastsettePerioderRegelOrkestreringTestBas
             .rettOgOmsorg(beggeRett())
             .behandling(farBehandling())
             .søknad(new Søknad.Builder().type(Søknadstype.ADOPSJON)
-                .oppgittPeriode(OppgittPeriode.forOverføring(MØDREKVOTE, omsorgsovertakelseDato.minusWeeks(1), omsorgsovertakelseDato.minusDays(1),
-                    OverføringÅrsak.INNLEGGELSE, null, null, DokumentasjonVurdering.INNLEGGELSE_ANNEN_FORELDER_GODKJENT)))
+                .oppgittPeriode(OppgittPeriode.overføring(MØDREKVOTE, omsorgsovertakelseDato.minusWeeks(1), omsorgsovertakelseDato.minusDays(1), OverføringÅrsak.INNLEGGELSE)
+                    .medDokumentasjonVurdering(DokumentasjonVurdering.INNLEGGELSE_ANNEN_FORELDER_GODKJENT)
+                    .build()))
             .adopsjon(new Adopsjon.Builder().ankomstNorge(null))
             .build();
 
@@ -111,8 +112,9 @@ class AdopsjonOrkestreringTest extends FastsettePerioderRegelOrkestreringTestBas
             .rettOgOmsorg(beggeRett())
             .behandling(farBehandling())
             .søknad(new Søknad.Builder().type(Søknadstype.ADOPSJON)
-                .oppgittPeriode(OppgittPeriode.forOverføring(MØDREKVOTE, omsorgsovertakelseDato.minusWeeks(1), omsorgsovertakelseDato.minusDays(1),
-                    OverføringÅrsak.SYKDOM_ELLER_SKADE, null, null, DokumentasjonVurdering.SYKDOM_ANNEN_FORELDER_GODKJENT)))
+                .oppgittPeriode(OppgittPeriode.overføring(MØDREKVOTE, omsorgsovertakelseDato.minusWeeks(1), omsorgsovertakelseDato.minusDays(1), OverføringÅrsak.SYKDOM_ELLER_SKADE)
+                    .medDokumentasjonVurdering(DokumentasjonVurdering.SYKDOM_ANNEN_FORELDER_GODKJENT)
+                    .build()))
             .adopsjon(new Adopsjon.Builder().ankomstNorge(null))
             .build();
 
@@ -174,8 +176,9 @@ class AdopsjonOrkestreringTest extends FastsettePerioderRegelOrkestreringTestBas
             .rettOgOmsorg(beggeRett())
             .behandling(morBehandling())
             .søknad(new Søknad.Builder().type(Søknadstype.ADOPSJON)
-                .oppgittPeriode(OppgittPeriode.forOverføring(FEDREKVOTE, omsorgsovertakelseDato.minusWeeks(1), omsorgsovertakelseDato.minusDays(1),
-                    OverføringÅrsak.INNLEGGELSE, null, null, DokumentasjonVurdering.INNLEGGELSE_ANNEN_FORELDER_GODKJENT)))
+                .oppgittPeriode(OppgittPeriode.overføring(FEDREKVOTE, omsorgsovertakelseDato.minusWeeks(1), omsorgsovertakelseDato.minusDays(1), OverføringÅrsak.INNLEGGELSE)
+                    .medDokumentasjonVurdering(DokumentasjonVurdering.INNLEGGELSE_ANNEN_FORELDER_GODKJENT)
+                    .build()))
             .adopsjon(new Adopsjon.Builder().ankomstNorge(null))
             .build();
 
@@ -195,8 +198,9 @@ class AdopsjonOrkestreringTest extends FastsettePerioderRegelOrkestreringTestBas
             .rettOgOmsorg(beggeRett())
             .behandling(morBehandling())
             .søknad(new Søknad.Builder().type(Søknadstype.ADOPSJON)
-                .oppgittPeriode(OppgittPeriode.forOverføring(FEDREKVOTE, omsorgsovertakelseDato.minusWeeks(1), omsorgsovertakelseDato.minusDays(1),
-                    OverføringÅrsak.SYKDOM_ELLER_SKADE, null, null, DokumentasjonVurdering.SYKDOM_ANNEN_FORELDER_GODKJENT)))
+                .oppgittPeriode(OppgittPeriode.overføring(FEDREKVOTE, omsorgsovertakelseDato.minusWeeks(1), omsorgsovertakelseDato.minusDays(1), OverføringÅrsak.SYKDOM_ELLER_SKADE)
+                    .medDokumentasjonVurdering(DokumentasjonVurdering.SYKDOM_ANNEN_FORELDER_GODKJENT)
+                    .build()))
             .adopsjon(new Adopsjon.Builder().ankomstNorge(null))
             .build();
 
@@ -415,8 +419,10 @@ class AdopsjonOrkestreringTest extends FastsettePerioderRegelOrkestreringTestBas
             .søknad(new Søknad.Builder().type(Søknadstype.ADOPSJON)
                 //Mottatt mer enn 3 mnd etter start
                 .oppgittPeriode(
-                    OppgittPeriode.forVanligPeriode(FORELDREPENGER, omsorgsovertakelseDato, omsorgsovertakelseDato.plusWeeks(1).minusDays(1), null,
-                        false, omsorgsovertakelseDato.plusMonths(4), omsorgsovertakelseDato.plusMonths(4), null, null, null)))
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER, omsorgsovertakelseDato, omsorgsovertakelseDato.plusWeeks(1).minusDays(1))
+                        .medSenestMottattDato(omsorgsovertakelseDato.plusMonths(4))
+                        .medTidligstMottattDato(omsorgsovertakelseDato.plusMonths(4))
+                        .build()))
             .adopsjon(new Adopsjon.Builder().ankomstNorge(omsorgsovertakelseDato))
             .build();
 

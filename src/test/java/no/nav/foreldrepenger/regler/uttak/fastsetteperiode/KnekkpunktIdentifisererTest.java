@@ -102,8 +102,10 @@ class KnekkpunktIdentifisererTest {
             .annenPart(
                 new AnnenPart.Builder().uttaksperiode(AnnenpartUttakPeriode.Builder.uttak(uttakStartdato, uttakStartdato.plusDays(10)).build()))
             .søknad(new Søknad.Builder().oppgittPeriode(
-                OppgittPeriode.forVanligPeriode(Stønadskontotype.FELLESPERIODE, knekkdato, uttakStartdato.plusDays(10), SamtidigUttaksprosent.TEN,
-                    true, null, null, null, null, null)))
+                OppgittPeriode.vanligPeriode(Stønadskontotype.FELLESPERIODE, knekkdato, uttakStartdato.plusDays(10))
+                    .medSamtidigUttaksprosent(SamtidigUttaksprosent.TEN)
+                    .medFlerbarnsdager(true)
+                    .build()))
             .datoer(new Datoer.Builder().fødsel(fødselsdato))
             .build();
 
@@ -122,8 +124,10 @@ class KnekkpunktIdentifisererTest {
             .annenPart(new AnnenPart.Builder().uttaksperiode(
                 AnnenpartUttakPeriode.Builder.uttak(uttakStartdato.plusDays(1), uttakStartdato.plusDays(10)).build()))
             .søknad(new Søknad.Builder().oppgittPeriode(
-                OppgittPeriode.forVanligPeriode(Stønadskontotype.FELLESPERIODE, uttakStartdato, knekkdato, SamtidigUttaksprosent.TEN, true, null,
-                    null, null, null, null)))
+                OppgittPeriode.vanligPeriode(Stønadskontotype.FELLESPERIODE, uttakStartdato, knekkdato)
+                    .medSamtidigUttaksprosent(SamtidigUttaksprosent.TEN)
+                    .medFlerbarnsdager(true)
+                    .build()))
             .datoer(new Datoer.Builder().fødsel(fødselsdato))
             .build();
 
@@ -141,8 +145,10 @@ class KnekkpunktIdentifisererTest {
             .annenPart(new AnnenPart.Builder().uttaksperiode(
                 AnnenpartUttakPeriode.Builder.uttak(uttakStartdato.plusDays(1), uttakStartdato.plusDays(5)).build()))
             .søknad(new Søknad.Builder().oppgittPeriode(
-                OppgittPeriode.forVanligPeriode(Stønadskontotype.FELLESPERIODE, uttakStartdato, uttakStartdato.plusDays(6), SamtidigUttaksprosent.TEN,
-                    true, null, null, null, null, null)))
+                OppgittPeriode.vanligPeriode(Stønadskontotype.FELLESPERIODE, uttakStartdato, uttakStartdato.plusDays(6))
+                    .medSamtidigUttaksprosent(SamtidigUttaksprosent.TEN)
+                    .medFlerbarnsdager(true)
+                    .build()))
             .datoer(new Datoer.Builder().fødsel(fødselsdato))
             .build();
 
@@ -165,8 +171,10 @@ class KnekkpunktIdentifisererTest {
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .annenPart(new AnnenPart.Builder().uttaksperiode(AnnenpartUttakPeriode.Builder.uttak(annenPartPeriodeFom, annenPartPeriodeTom).build()))
             .søknad(new Søknad.Builder().oppgittPeriode(
-                OppgittPeriode.forVanligPeriode(Stønadskontotype.FELLESPERIODE, stønadsperiodeFom, stønadsperiodeTom, SamtidigUttaksprosent.TEN, true,
-                    null, null, null, null, null)))
+                OppgittPeriode.vanligPeriode(Stønadskontotype.FELLESPERIODE, stønadsperiodeFom, stønadsperiodeTom)
+                    .medSamtidigUttaksprosent(SamtidigUttaksprosent.TEN)
+                    .medFlerbarnsdager(true)
+                    .build()))
             .datoer(new Datoer.Builder().fødsel(fødselsdato))
             .build();
 
@@ -180,8 +188,11 @@ class KnekkpunktIdentifisererTest {
     void finnerKnekkPåEndringssøknadMottattdatoHvisGraderingStarterPåMottattdato() {
         var mottattdato = LocalDate.of(2018, 10, 10);
         var gradertArbeidsforhold = AktivitetIdentifikator.forFrilans();
-        var gradering = OppgittPeriode.forGradering(Stønadskontotype.MØDREKVOTE, mottattdato, mottattdato.plusWeeks(2), BigDecimal.valueOf(30), null,
-            false, Set.of(gradertArbeidsforhold), mottattdato, mottattdato, null, null, null);
+        var gradering = OppgittPeriode.vanligPeriode(Stønadskontotype.MØDREKVOTE, mottattdato, mottattdato.plusWeeks(2))
+            .medGradering(BigDecimal.valueOf(30), Set.of(gradertArbeidsforhold))
+            .medSenestMottattDato(mottattdato)
+            .medTidligstMottattDato(mottattdato)
+            .build();
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .datoer(new Datoer.Builder().fødsel(LocalDate.of(2018, 5, 5)))
             .revurdering(new Revurdering.Builder().endringsdato(LocalDate.of(2018, 5, 5)))
@@ -197,8 +208,11 @@ class KnekkpunktIdentifisererTest {
     void finnerIkkeKnekkPåEndringssøknadMottattdatoHvisGraderingStarterEtterMottattdato() {
         var mottattdato = LocalDate.of(2018, 10, 10);
         var gradertArbeidsforhold = AktivitetIdentifikator.forFrilans();
-        var gradering = OppgittPeriode.forGradering(Stønadskontotype.MØDREKVOTE, mottattdato.plusWeeks(1), mottattdato.plusWeeks(2),
-            BigDecimal.valueOf(30), null, false, Set.of(gradertArbeidsforhold), mottattdato, mottattdato, null, null, null);
+        var gradering = OppgittPeriode.vanligPeriode(Stønadskontotype.MØDREKVOTE, mottattdato.plusWeeks(1), mottattdato.plusWeeks(2))
+            .medGradering(BigDecimal.valueOf(30), Set.of(gradertArbeidsforhold))
+            .medSenestMottattDato(mottattdato)
+            .medTidligstMottattDato(mottattdato)
+            .build();
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .datoer(new Datoer.Builder().fødsel(LocalDate.of(2018, 5, 5)))
             .revurdering(new Revurdering.Builder().endringsdato(LocalDate.of(2018, 5, 5)))
@@ -213,8 +227,10 @@ class KnekkpunktIdentifisererTest {
     @Test
     void finnerKnekkPåEndringssøknadMottattdatoHvisUtsettelseFerieArbeidStarterPåMottattdato() {
         var mottattdato = LocalDate.of(2018, 10, 10);
-        var utsettelse = OppgittPeriode.forUtsettelse(mottattdato, mottattdato.plusWeeks(2), UtsettelseÅrsak.ARBEID, mottattdato, mottattdato, null,
-            null);
+        var utsettelse = OppgittPeriode.utsettelse(mottattdato, mottattdato.plusWeeks(2), UtsettelseÅrsak.ARBEID)
+            .medSenestMottattDato(mottattdato)
+            .medTidligstMottattDato(mottattdato)
+            .build();
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .datoer(new Datoer.Builder().fødsel(LocalDate.of(2018, 5, 5)))
             .revurdering(new Revurdering.Builder().endringsdato(LocalDate.of(2018, 5, 5)))
@@ -229,8 +245,10 @@ class KnekkpunktIdentifisererTest {
     @Test
     void finnerIkkeKnekkPåEndringssøknadMottattdatoHvisUtsettelseFerieArbeidStarterEtterMottattdato() {
         var mottattdato = LocalDate.of(2018, 10, 10);
-        var utsettelse = OppgittPeriode.forUtsettelse(mottattdato.plusWeeks(1), mottattdato.plusWeeks(2), UtsettelseÅrsak.FERIE, mottattdato,
-            mottattdato, null, null);
+        var utsettelse = OppgittPeriode.utsettelse(mottattdato.plusWeeks(1), mottattdato.plusWeeks(2), UtsettelseÅrsak.FERIE)
+            .medSenestMottattDato(mottattdato)
+            .medTidligstMottattDato(mottattdato)
+            .build();
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .datoer(new Datoer.Builder().fødsel(LocalDate.of(2018, 5, 5)))
             .revurdering(new Revurdering.Builder().endringsdato(LocalDate.of(2018, 5, 5)))
@@ -248,7 +266,7 @@ class KnekkpunktIdentifisererTest {
         var tom = LocalDate.of(2019, 5, 25);
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forUtsettelse(fødselsdato, tom, UtsettelseÅrsak.FERIE, null, null, null, null)))
+                .oppgittPeriode(OppgittPeriode.utsettelse(fødselsdato, tom, UtsettelseÅrsak.FERIE).build()))
             .datoer(datoer(fødselsdato))
             .build();
 
@@ -309,10 +327,14 @@ class KnekkpunktIdentifisererTest {
         var fødselsdato = LocalDate.of(2020, 7, 20);
         var mottattDatoPeriode1 = LocalDate.of(2020, 11, 1);
         var mottattDatoPeriode2 = LocalDate.of(2021, 2, 1);
-        var periode1 = OppgittPeriode.forVanligPeriode(Stønadskontotype.MØDREKVOTE, fødselsdato, LocalDate.of(2020, 11, 15), null, false,
-            mottattDatoPeriode1, mottattDatoPeriode1, null, null, null);
-        var periode2 = OppgittPeriode.forVanligPeriode(Stønadskontotype.MØDREKVOTE, LocalDate.of(2020, 11, 16), LocalDate.of(2020, 12, 15), null,
-            false, mottattDatoPeriode2, mottattDatoPeriode2, null, null, null);
+        var periode1 = OppgittPeriode.vanligPeriode(Stønadskontotype.MØDREKVOTE, fødselsdato, LocalDate.of(2020, 11, 15))
+            .medSenestMottattDato(mottattDatoPeriode1)
+            .medTidligstMottattDato(mottattDatoPeriode1)
+            .build();
+        var periode2 = OppgittPeriode.vanligPeriode(Stønadskontotype.MØDREKVOTE, LocalDate.of(2020, 11, 16), LocalDate.of(2020, 12, 15))
+            .medSenestMottattDato(mottattDatoPeriode2)
+            .medTidligstMottattDato(mottattDatoPeriode2)
+            .build();
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .søknad(new Søknad.Builder().oppgittePerioder(List.of(periode1, periode2)).type(Søknadstype.FØDSEL))
             .datoer(datoer(fødselsdato))
@@ -344,8 +366,10 @@ class KnekkpunktIdentifisererTest {
     @Test
     void ikkeKnekkPåMottattDatoForFriUtsettelse() {
         var mottattdato = LocalDate.of(2018, 10, 10);
-        var utsettelse = OppgittPeriode.forUtsettelse(mottattdato.minusWeeks(2), mottattdato.minusWeeks(1), UtsettelseÅrsak.FRI, mottattdato,
-            mottattdato, null, null);
+        var utsettelse = OppgittPeriode.utsettelse(mottattdato.minusWeeks(2), mottattdato.minusWeeks(1), UtsettelseÅrsak.FRI)
+            .medSenestMottattDato(mottattdato)
+            .medTidligstMottattDato(mottattdato)
+            .build();
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .datoer(new Datoer.Builder().fødsel(LocalDate.of(2018, 5, 5)))
             .søknad(new Søknad.Builder().oppgittPeriode(utsettelse))

@@ -93,8 +93,10 @@ class TapendeSakOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
             .behandling(farBehandling())
             .rettOgOmsorg(beggeRett())
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forVanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12), null, false,
-                    fødselsdato.plusWeeks(13), fødselsdato.plusWeeks(13), null, null, null)));
+                .oppgittPeriode(OppgittPeriode.vanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12))
+                    .medSenestMottattDato(fødselsdato.plusWeeks(13))
+                    .medTidligstMottattDato(fødselsdato.plusWeeks(13))
+                    .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -114,8 +116,10 @@ class TapendeSakOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
             .behandling(farBehandling())
             .rettOgOmsorg(beggeRett())
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forVanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12), null, false,
-                    fødselsdato.plusWeeks(13), fødselsdato.plusWeeks(13), null, null, null)));
+                .oppgittPeriode(OppgittPeriode.vanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12))
+                    .medSenestMottattDato(fødselsdato.plusWeeks(13))
+                    .medTidligstMottattDato(fødselsdato.plusWeeks(13))
+                    .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -137,8 +141,10 @@ class TapendeSakOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
             .behandling(farBehandling())
             .rettOgOmsorg(beggeRett())
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forVanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12), null, false,
-                    fødselsdato.plusWeeks(13), fødselsdato.plusWeeks(13), null, null, null))
+                .oppgittPeriode(OppgittPeriode.vanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12))
+                    .medSenestMottattDato(fødselsdato.plusWeeks(13))
+                    .medTidligstMottattDato(fødselsdato.plusWeeks(13))
+                    .build())
                 .mottattTidspunkt(fødselsdato.plusWeeks(13).atTime(LocalTime.of(10, 10, 10))));
 
         var resultat = fastsettPerioder(grunnlag);
@@ -161,8 +167,10 @@ class TapendeSakOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
             .behandling(farBehandling())
             .rettOgOmsorg(beggeRett())
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forVanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12), null, false,
-                    fødselsdato.plusWeeks(13), fødselsdato.plusWeeks(13), null, null, null))
+                .oppgittPeriode(OppgittPeriode.vanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12))
+                    .medSenestMottattDato(fødselsdato.plusWeeks(13))
+                    .medTidligstMottattDato(fødselsdato.plusWeeks(13))
+                    .build())
                 .mottattTidspunkt(fødselsdato.plusWeeks(13).atTime(LocalTime.of(12, 12, 12))));
 
         var resultat = fastsettPerioder(grunnlag);
@@ -184,8 +192,10 @@ class TapendeSakOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
             .behandling(farBehandling().berørtBehandling(true))
             .rettOgOmsorg(beggeRett())
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forVanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12), null, false,
-                    fødselsdato.plusWeeks(13), fødselsdato.plusWeeks(13), null, null, null)));
+                .oppgittPeriode(OppgittPeriode.vanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12))
+                    .medSenestMottattDato(fødselsdato.plusWeeks(13))
+                    .medTidligstMottattDato(fødselsdato.plusWeeks(13))
+                    .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -209,8 +219,12 @@ class TapendeSakOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
                 .konto(new Konto.Builder().type(FELLESPERIODE).trekkdager(5 * 16 + 5 * 17))
                 .flerbarnsdager(5 * 17))
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forVanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12),
-                    new SamtidigUttaksprosent(100), true, fødselsdato.plusWeeks(13), fødselsdato.plusWeeks(13), null, null, null)));
+                .oppgittPeriode(OppgittPeriode.vanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12))
+                    .medSamtidigUttaksprosent(new SamtidigUttaksprosent(100))
+                    .medFlerbarnsdager(true)
+                    .medSenestMottattDato(fødselsdato.plusWeeks(13))
+                    .medTidligstMottattDato(fødselsdato.plusWeeks(13))
+                    .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -234,8 +248,11 @@ class TapendeSakOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
                 .konto(new Konto.Builder().type(FELLESPERIODE).trekkdager(5 * 16 + 5 * 17))
                 .flerbarnsdager(5 * 17))
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forVanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12), null, true,
-                    fødselsdato.plusWeeks(13), fødselsdato.plusWeeks(13), null, null, null)));
+                .oppgittPeriode(OppgittPeriode.vanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(12))
+                    .medFlerbarnsdager(true)
+                    .medSenestMottattDato(fødselsdato.plusWeeks(13))
+                    .medTidligstMottattDato(fødselsdato.plusWeeks(13))
+                    .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -261,11 +278,16 @@ class TapendeSakOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
                 .konto(new Konto.Builder().type(FELLESPERIODE).trekkdager(5 * 16))
                 .farUttakRundtFødselDager(10))
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
-                .oppgittPeriode(OppgittPeriode.forVanligPeriode(FEDREKVOTE, termindato.minusWeeks(1), termindato.plusWeeks(1).minusDays(1),
-                    new SamtidigUttaksprosent(100), false, fødselsdato, fødselsdato, null, null, null))
+                .oppgittPeriode(OppgittPeriode.vanligPeriode(FEDREKVOTE, termindato.minusWeeks(1), termindato.plusWeeks(1).minusDays(1))
+                    .medSamtidigUttaksprosent(new SamtidigUttaksprosent(100))
+                    .medSenestMottattDato(fødselsdato)
+                    .medTidligstMottattDato(fødselsdato)
+                    .build())
                 .oppgittPeriode(
-                    OppgittPeriode.forVanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(35), fødselsdato.plusWeeks(42).minusDays(1), null, false,
-                        fødselsdato, fødselsdato, null, null, null)));
+                    OppgittPeriode.vanligPeriode(FEDREKVOTE, fødselsdato.plusWeeks(35), fødselsdato.plusWeeks(42).minusDays(1))
+                        .medSenestMottattDato(fødselsdato)
+                        .medTidligstMottattDato(fødselsdato)
+                        .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -297,8 +319,10 @@ class TapendeSakOrkestreringTest extends FastsettePerioderRegelOrkestreringTestB
                 .farUttakRundtFødselDager(10))
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
                 .oppgittPeriode(
-                    OppgittPeriode.forVanligPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(3), null, false, fødselsdato,
-                        fødselsdato, null, null, null)));
+                    OppgittPeriode.vanligPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(10).minusDays(3))
+                        .medSenestMottattDato(fødselsdato)
+                        .medTidligstMottattDato(fødselsdato)
+                        .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 

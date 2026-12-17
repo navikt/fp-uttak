@@ -245,10 +245,14 @@ class AvslagAktivitetskravOrkestreringTest extends FastsettePerioderRegelOrkestr
         var fødselsdato = LocalDate.of(2022, 9, 1);
         var kontoer = new Kontoer.Builder().konto(konto(FORELDREPENGER, 75)).minsterettDager(1);
         var oppgittPeriode = foreldrepenger(fødselsdato, null);
-        var utsettelse1 = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(16).minusDays(1), UtsettelseÅrsak.ARBEID,
-            fødselsdato, fødselsdato, null, null);
-        var utsettelse2 = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(16), fødselsdato.plusWeeks(17).minusDays(1), UtsettelseÅrsak.FRI,
-            fødselsdato, fødselsdato, null, null);
+        var utsettelse1 = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(16).minusDays(1), UtsettelseÅrsak.ARBEID)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .build();
+        var utsettelse2 = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(16), fødselsdato.plusWeeks(17).minusDays(1), UtsettelseÅrsak.FRI)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .build();
 
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittePerioder(List.of(oppgittPeriode, utsettelse1, utsettelse2));
 
@@ -274,10 +278,14 @@ class AvslagAktivitetskravOrkestreringTest extends FastsettePerioderRegelOrkestr
         var fødselsdato = LocalDate.of(2022, 9, 1);
         var kontoer = new Kontoer.Builder().konto(konto(FORELDREPENGER, 75)).minsterettDager(1);
         var oppgittPeriode = foreldrepenger(fødselsdato, null);
-        var utsettelse1 = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(16).minusDays(1), UtsettelseÅrsak.ARBEID,
-            fødselsdato, fødselsdato, null, null);
-        var utsettelse2 = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(16), fødselsdato.plusWeeks(17).minusDays(1), UtsettelseÅrsak.FRI,
-            fødselsdato, fødselsdato, null, null);
+        var utsettelse1 = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(16).minusDays(1), UtsettelseÅrsak.ARBEID)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .build();
+        var utsettelse2 = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(16), fødselsdato.plusWeeks(17).minusDays(1), UtsettelseÅrsak.FRI)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .build();
 
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittePerioder(List.of(oppgittPeriode, utsettelse1, utsettelse2));
 
@@ -304,8 +312,12 @@ class AvslagAktivitetskravOrkestreringTest extends FastsettePerioderRegelOrkestr
     void kun_far_har_rett() {
         var fødselsdato = LocalDate.of(2018, 1, 1);
         var kontoer = new Kontoer.Builder().konto(konto(FORELDREPENGER, 100));
-        var oppgittPeriode = OppgittPeriode.forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10), null, false,
-            fødselsdato, fødselsdato, UTDANNING, null, MORS_AKTIVITET_IKKE_DOKUMENTERT);
+        var oppgittPeriode = OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(UTDANNING)
+            .medDokumentasjonVurdering(MORS_AKTIVITET_IKKE_DOKUMENTERT)
+            .build();
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittPeriode(oppgittPeriode);
 
         var grunnlag = new RegelGrunnlag.Builder().behandling(farBehandling())
@@ -327,8 +339,12 @@ class AvslagAktivitetskravOrkestreringTest extends FastsettePerioderRegelOrkestr
     void far_søker_utsettelse_sammenhengende_uttak() {
         var fødselsdato = LocalDate.of(2018, 1, 1);
         var kontoer = new Kontoer.Builder().konto(konto(FORELDREPENGER, 100));
-        var oppgittPeriode = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10), UtsettelseÅrsak.ARBEID, fødselsdato,
-            fødselsdato, ARBEID, MORS_AKTIVITET_IKKE_GODKJENT);
+        var oppgittPeriode = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10), UtsettelseÅrsak.ARBEID)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(ARBEID)
+            .medDokumentasjonVurdering(MORS_AKTIVITET_IKKE_GODKJENT)
+            .build();
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittPeriode(oppgittPeriode);
 
         var grunnlag = new RegelGrunnlag.Builder().behandling(farBehandling().sammenhengendeUttakTomDato(LocalDate.of(9999, 1, 1)))
@@ -350,8 +366,12 @@ class AvslagAktivitetskravOrkestreringTest extends FastsettePerioderRegelOrkestr
     void far_søker_utsettelse() {
         var fødselsdato = LocalDate.of(2018, 1, 1);
         var kontoer = new Kontoer.Builder().konto(konto(FORELDREPENGER, 100));
-        var oppgittPeriode = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10), UtsettelseÅrsak.ARBEID, fødselsdato,
-            fødselsdato, ARBEID, MORS_AKTIVITET_IKKE_GODKJENT);
+        var oppgittPeriode = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10), UtsettelseÅrsak.ARBEID)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(ARBEID)
+            .medDokumentasjonVurdering(MORS_AKTIVITET_IKKE_GODKJENT)
+            .build();
         var søknad = new Søknad.Builder().type(Søknadstype.FØDSEL).oppgittPeriode(oppgittPeriode);
 
         var grunnlag = new RegelGrunnlag.Builder().behandling(farBehandling())
@@ -374,13 +394,20 @@ class AvslagAktivitetskravOrkestreringTest extends FastsettePerioderRegelOrkestr
     }
 
     private OppgittPeriode foreldrepenger(LocalDate fødselsdato, MorsAktivitet morsAktivitet) {
-        return OppgittPeriode.forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(15).minusDays(1), null, false,
-            fødselsdato, fødselsdato, morsAktivitet, null, null);
+        return OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(15).minusDays(1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(morsAktivitet)
+            .build();
     }
 
     private OppgittPeriode fellesperiode(LocalDate fødselsdato, MorsAktivitet morsAktivitet, DokumentasjonVurdering dokumentasjonVurdering) {
-        return OppgittPeriode.forVanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(7), fødselsdato.plusWeeks(15).minusDays(1), null, false,
-            fødselsdato, fødselsdato, morsAktivitet, null, dokumentasjonVurdering);
+        return OppgittPeriode.vanligPeriode(FELLESPERIODE, fødselsdato.plusWeeks(7), fødselsdato.plusWeeks(15).minusDays(1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(morsAktivitet)
+            .medDokumentasjonVurdering(dokumentasjonVurdering)
+            .build();
     }
 
     private static Stream<Arguments> dokumentasjonOgAvslagKombinasjoner() {

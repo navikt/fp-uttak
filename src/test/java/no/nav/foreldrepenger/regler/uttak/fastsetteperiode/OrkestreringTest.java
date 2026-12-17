@@ -4,8 +4,6 @@ import static no.nav.foreldrepenger.regler.uttak.fastsetteperiode.RegelGrunnlagT
 import static no.nav.foreldrepenger.regler.uttak.fastsetteperiode.RegelGrunnlagTestBuilder.ARBEIDSFORHOLD_2;
 import static no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.DokumentasjonVurdering.INNLEGGELSE_SØKER_GODKJENT;
 import static no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.DokumentasjonVurdering.MORS_AKTIVITET_GODKJENT;
-import static no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.OppgittPeriode.forOpphold;
-import static no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.OppgittPeriode.forVanligPeriode;
 import static no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.Perioderesultattype.AVSLÅTT;
 import static no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.Perioderesultattype.INNVILGET;
 import static no.nav.foreldrepenger.regler.uttak.fastsetteperiode.grunnlag.Perioderesultattype.MANUELL_BEHANDLING;
@@ -124,10 +122,14 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
         var fødselsdato = LocalDate.of(2017, 11, 1);
         var sisteUttaksdag = fødselsdato.plusWeeks(6).minusDays(1);
         var søknadsfrist = sisteUttaksdag.plusMonths(3).with(TemporalAdjusters.lastDayOfMonth());
-        var fpff = forVanligPeriode(FORELDREPENGER_FØR_FØDSEL, fødselsdato.minusWeeks(3), fødselsdato.minusDays(1), null, false,
-            søknadsfrist.plusWeeks(1), søknadsfrist.plusWeeks(1), null, null, null);
-        var mødrekvote = forVanligPeriode(MØDREKVOTE, fødselsdato, sisteUttaksdag, null, false, søknadsfrist.plusWeeks(1), søknadsfrist.plusWeeks(1),
-            null, null, null);
+        var fpff = OppgittPeriode.vanligPeriode(FORELDREPENGER_FØR_FØDSEL, fødselsdato.minusWeeks(3), fødselsdato.minusDays(1))
+            .medSenestMottattDato(søknadsfrist.plusWeeks(1))
+            .medTidligstMottattDato(søknadsfrist.plusWeeks(1))
+            .build();
+        var mødrekvote = OppgittPeriode.vanligPeriode(MØDREKVOTE, fødselsdato, sisteUttaksdag)
+            .medSenestMottattDato(søknadsfrist.plusWeeks(1))
+            .medTidligstMottattDato(søknadsfrist.plusWeeks(1))
+            .build();
         var grunnlag = basicGrunnlagMor(fødselsdato)
             .søknad(søknad(Søknadstype.FØDSEL, fpff, mødrekvote));
 
@@ -165,11 +167,15 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
     void skalKnekkePeriodenVedGrenseForSøknadsfrist() {
         var fødselsdato = LocalDate.of(2017, 11, 1);
         var mottattDato = fødselsdato.plusMonths(4).plusWeeks(1);
-        var fpff = forVanligPeriode(FORELDREPENGER_FØR_FØDSEL, fødselsdato.minusWeeks(3), fødselsdato.minusDays(1), null, false, mottattDato,
-            mottattDato, null, null, null);
+        var fpff = OppgittPeriode.vanligPeriode(FORELDREPENGER_FØR_FØDSEL, fødselsdato.minusWeeks(3), fødselsdato.minusDays(1))
+            .medSenestMottattDato(mottattDato)
+            .medTidligstMottattDato(mottattDato)
+            .build();
         //Mødrekvote skal knekkes på for at første delen skal avlås pga søknadsfrist
-        var mødrekvote = forVanligPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1), null, false, mottattDato, mottattDato, null,
-            null, null);
+        var mødrekvote = OppgittPeriode.vanligPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1))
+            .medSenestMottattDato(mottattDato)
+            .medTidligstMottattDato(mottattDato)
+            .build();
         var grunnlag = basicGrunnlagMor(fødselsdato).søknad(søknad(Søknadstype.FØDSEL, fpff, mødrekvote));
 
         // Act
@@ -326,8 +332,10 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
         var periodeFom = fødselsdato.plusYears(1);
         var periodeTom = periodeFom.plusDays(20);
         var kontoer = new Kontoer.Builder().konto(konto(FEDREKVOTE, 15));
-        var fedrekvote = forVanligPeriode(FEDREKVOTE, periodeFom, periodeTom, null, false, periodeTom.plusYears(2), periodeTom.plusYears(2), null,
-            null, null);
+        var fedrekvote = OppgittPeriode.vanligPeriode(FEDREKVOTE, periodeFom, periodeTom)
+            .medSenestMottattDato(periodeTom.plusYears(2))
+            .medTidligstMottattDato(periodeTom.plusYears(2))
+            .build();
         var grunnlag = RegelGrunnlagTestBuilder.create()
             .datoer(datoer(fødselsdato))
             .behandling(farBehandling())
@@ -642,7 +650,8 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
                     .oppgittPeriode(oppgittPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1)))
                     //Går tom for fedrekvote i oppholdsperioden
                     .oppgittPeriode(
-                        forOpphold(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8), OppholdÅrsak.FEDREKVOTE_ANNEN_FORELDER, null, null)));
+                        OppgittPeriode.opphold(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(8), OppholdÅrsak.FEDREKVOTE_ANNEN_FORELDER)
+                            .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -803,10 +812,9 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
     @Test
     void innvilge_foreldrepenger_14_uker_før_fødsel_men_ikke_12_uker_før_termin_ved_terminsøknad() {
         var termin = LocalDate.of(2020, 6, 10);
-        var fp = forVanligPeriode(FORELDREPENGER, termin.minusWeeks(15), termin.minusWeeks(3).minusDays(1), null, false, null, null, null, null,
-            null);
-        var fpff = forVanligPeriode(FORELDREPENGER_FØR_FØDSEL, termin.minusWeeks(3), termin.minusDays(1), null, false, null, null, null, null, null);
-        var fp2 = forVanligPeriode(FORELDREPENGER, termin, termin.plusWeeks(4), null, false, null, null, null, null, null);
+        var fp = OppgittPeriode.vanligPeriode(FORELDREPENGER, termin.minusWeeks(15), termin.minusWeeks(3).minusDays(1)).build();
+        var fpff = OppgittPeriode.vanligPeriode(FORELDREPENGER_FØR_FØDSEL, termin.minusWeeks(3), termin.minusDays(1)).build();
+        var fp2 = OppgittPeriode.vanligPeriode(FORELDREPENGER, termin, termin.plusWeeks(4)).build();
         var testGrunnlag = basicGrunnlag().datoer(new Datoer.Builder().termin(termin).fødsel(termin.plusWeeks(2)))
             .rettOgOmsorg(aleneomsorg())
             .kontoer(new Kontoer.Builder().konto(new Konto.Builder().type(FORELDREPENGER).trekkdager(1000)))
@@ -1032,14 +1040,20 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
             .arbeid(new Arbeid.Builder().arbeidsforhold(new Arbeidsforhold(ARBEIDSFORHOLD_1)))
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
                 .oppgittPeriode(
-                    forVanligPeriode(FORELDREPENGER, termindato.minusDays(2), fødselsdato.plusWeeks(2).minusDays(1), null, false, fødselsdato,
-                        fødselsdato, null, null, null))
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER, termindato.minusDays(2), fødselsdato.plusWeeks(2).minusDays(1))
+                        .medSenestMottattDato(fødselsdato)
+                        .medTidligstMottattDato(fødselsdato)
+                        .build())
                 .oppgittPeriode(
-                    forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(2), fødselsdato.plusWeeks(3).minusDays(1), null, false, fødselsdato,
-                        fødselsdato, null, null, null))
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(2), fødselsdato.plusWeeks(3).minusDays(1))
+                        .medSenestMottattDato(fødselsdato)
+                        .medTidligstMottattDato(fødselsdato)
+                        .build())
                 .oppgittPeriode(
-                    forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(50), fødselsdato.plusWeeks(58).minusDays(1), null, false, fødselsdato,
-                        fødselsdato, null, null, null)));
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(50), fødselsdato.plusWeeks(58).minusDays(1))
+                        .medSenestMottattDato(fødselsdato)
+                        .medTidligstMottattDato(fødselsdato)
+                        .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -1073,14 +1087,20 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
             .arbeid(new Arbeid.Builder().arbeidsforhold(new Arbeidsforhold(ARBEIDSFORHOLD_1)))
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
                 .oppgittPeriode(
-                    forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(2), fødselsdato.plusWeeks(4).minusDays(1), null, false, fødselsdato,
-                        fødselsdato, null, null, null))
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(2), fødselsdato.plusWeeks(4).minusDays(1))
+                        .medSenestMottattDato(fødselsdato)
+                        .medTidligstMottattDato(fødselsdato)
+                        .build())
                 .oppgittPeriode(
-                    forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(17).minusDays(1), null, false, fødselsdato,
-                        fødselsdato, null, null, null))
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(17).minusDays(1))
+                        .medSenestMottattDato(fødselsdato)
+                        .medTidligstMottattDato(fødselsdato)
+                        .build())
                 .oppgittPeriode(
-                    forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(25), fødselsdato.plusWeeks(29).minusDays(1), null, false, fødselsdato,
-                        fødselsdato, null, null, null)));
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(25), fødselsdato.plusWeeks(29).minusDays(1))
+                        .medSenestMottattDato(fødselsdato)
+                        .medTidligstMottattDato(fødselsdato)
+                        .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -1115,11 +1135,15 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
             .arbeid(new Arbeid.Builder().arbeidsforhold(new Arbeidsforhold(ARBEIDSFORHOLD_1)))
             .søknad(new Søknad.Builder().type(Søknadstype.FØDSEL)
                 .oppgittPeriode(
-                    forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(24).minusDays(1), null, false, fødselsdato,
-                        fødselsdato, null, null, null))
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(15), fødselsdato.plusWeeks(24).minusDays(1))
+                        .medSenestMottattDato(fødselsdato)
+                        .medTidligstMottattDato(fødselsdato)
+                        .build())
                 .oppgittPeriode(
-                    forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(40), fødselsdato.plusWeeks(43).minusDays(1), null, false, fødselsdato,
-                        fødselsdato, null, null, null)));
+                    OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(40), fødselsdato.plusWeeks(43).minusDays(1))
+                        .medSenestMottattDato(fødselsdato)
+                        .medTidligstMottattDato(fødselsdato)
+                        .build()));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -1142,8 +1166,10 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
         var grunnlag = basicGrunnlagMor(fødselsdato).søknad(
             søknad(Søknadstype.FØDSEL, oppgittPeriode(FORELDREPENGER_FØR_FØDSEL, fødselsdato.minusWeeks(3), fødselsdato.minusDays(1)),
                 oppgittPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(6).minusDays(1)),
-                forOpphold(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(7).minusDays(1), OppholdÅrsak.FEDREKVOTE_ANNEN_FORELDER, fødselsdato,
-                    fødselsdato), oppgittPeriode(FELLESPERIODE, fødselsdato.plusWeeks(7), fødselsdato.plusWeeks(10).minusDays(1))));
+                OppgittPeriode.opphold(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(7).minusDays(1), OppholdÅrsak.FEDREKVOTE_ANNEN_FORELDER)
+                    .medSenestMottattDato(fødselsdato)
+                    .medTidligstMottattDato(fødselsdato)
+                    .build(), oppgittPeriode(FELLESPERIODE, fødselsdato.plusWeeks(7), fødselsdato.plusWeeks(10).minusDays(1))));
 
         var resultat = fastsettPerioder(grunnlag);
 
@@ -1156,10 +1182,16 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
     @Test
     void bfhr_mor_er_i_arbeid_fra_register() {
         var fødselsdato = LocalDate.of(2025, 5, 22);
-        var utsettelse = OppgittPeriode.forUtsettelse(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10).minusDays(1), UtsettelseÅrsak.FRI,
-            fødselsdato, fødselsdato, MorsAktivitet.ARBEID, null);
-        var uttak = OppgittPeriode.forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(15).minusDays(1),
-            null, false, fødselsdato, fødselsdato, MorsAktivitet.ARBEID, null, null);
+        var utsettelse = OppgittPeriode.utsettelse(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10).minusDays(1), UtsettelseÅrsak.FRI)
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .build();
+        var uttak = OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(15).minusDays(1))
+            .medSenestMottattDato(fødselsdato)
+            .medTidligstMottattDato(fødselsdato)
+            .medMorsAktivitet(MorsAktivitet.ARBEID)
+            .build();
         var søknad = søknad(Søknadstype.FØDSEL, utsettelse, uttak);
         var arbeid50 = new AktivitetskravArbeidPeriode(utsettelse.getFom().minusYears(1), utsettelse.getFom().plusWeeks(1).minusDays(1),
             new BigDecimal(50));
@@ -1209,9 +1241,14 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
         var fødselsdato = LocalDate.of(2024, 6, 11);
         var mottattDato = fødselsdato.plusMonths(10);
         var søknad = søknad(Søknadstype.FØDSEL,
-            forVanligPeriode(FORELDREPENGER_FØR_FØDSEL, fødselsdato.minusWeeks(3), fødselsdato.minusDays(1), null, false, mottattDato, mottattDato,
-                null, null, null),
-            forVanligPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(16), null, false, mottattDato, mottattDato, null, null, null));
+            OppgittPeriode.vanligPeriode(FORELDREPENGER_FØR_FØDSEL, fødselsdato.minusWeeks(3), fødselsdato.minusDays(1))
+                .medSenestMottattDato(mottattDato)
+                .medTidligstMottattDato(mottattDato)
+                .build(),
+            OppgittPeriode.vanligPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(16))
+                .medSenestMottattDato(mottattDato)
+                .medTidligstMottattDato(mottattDato)
+                .build());
         var grunnlag = basicGrunnlagMor(fødselsdato).søknad(søknad).kontoer(new Kontoer.Builder().konto(MØDREKVOTE, 1000).konto(FORELDREPENGER_FØR_FØDSEL, 15));
 
         var resultat = fastsettPerioder(grunnlag);
@@ -1227,9 +1264,14 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
         var fødselsdato = LocalDate.of(2024, 6, 11);
         var mottattDato = fødselsdato.plusMonths(10);
         var søknad = søknad(Søknadstype.FØDSEL,
-            forVanligPeriode(FORELDREPENGER_FØR_FØDSEL, fødselsdato.minusWeeks(3), fødselsdato.minusDays(1), null, false, mottattDato, mottattDato,
-                null, null, null),
-            forVanligPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(16), null, false, mottattDato, mottattDato, null, null, null));
+            OppgittPeriode.vanligPeriode(FORELDREPENGER_FØR_FØDSEL, fødselsdato.minusWeeks(3), fødselsdato.minusDays(1))
+                .medSenestMottattDato(mottattDato)
+                .medTidligstMottattDato(mottattDato)
+                .build(),
+            OppgittPeriode.vanligPeriode(MØDREKVOTE, fødselsdato, fødselsdato.plusWeeks(16))
+                .medSenestMottattDato(mottattDato)
+                .medTidligstMottattDato(mottattDato)
+                .build());
         var grunnlag = basicGrunnlagMor(fødselsdato).behandling(morBehandling().sammenhengendeUttakTomDato(fødselsdato.plusYears(10)))
             .søknad(søknad)
             .kontoer(new Kontoer.Builder().konto(MØDREKVOTE, 1000).konto(FORELDREPENGER_FØR_FØDSEL, 15));
@@ -1248,8 +1290,11 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
         var fødselsdato = LocalDate.of(2024, 6, 11);
         var mottattDato = fødselsdato.plusMonths(10);
         var søknad = søknad(Søknadstype.FØDSEL,
-            forVanligPeriode(FEDREKVOTE, fødselsdato, fødselsdato.plusWeeks(16), null, false, mottattDato, mottattDato, null, null,
-                DokumentasjonVurdering.TIDLIG_OPPSTART_FEDREKVOTE_GODKJENT));
+            OppgittPeriode.vanligPeriode(FEDREKVOTE, fødselsdato, fødselsdato.plusWeeks(16))
+                .medSenestMottattDato(mottattDato)
+                .medTidligstMottattDato(mottattDato)
+                .medDokumentasjonVurdering(DokumentasjonVurdering.TIDLIG_OPPSTART_FEDREKVOTE_GODKJENT)
+                .build());
         var grunnlag = basicGrunnlagFar(fødselsdato)
             .søknad(søknad)
             .kontoer(new Kontoer.Builder().konto(FEDREKVOTE, 1000));
@@ -1268,8 +1313,11 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
         var søknad = søknad(Søknadstype.FØDSEL,
             utsettelsePeriode(fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(10).minusDays(1), UtsettelseÅrsak.FRI, MorsAktivitet.ARBEID,
                 MORS_AKTIVITET_GODKJENT),
-            forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(16), null, false, mottattDato, mottattDato, null, null,
-                MORS_AKTIVITET_GODKJENT));
+            OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(10), fødselsdato.plusWeeks(16))
+                .medSenestMottattDato(mottattDato)
+                .medTidligstMottattDato(mottattDato)
+                .medDokumentasjonVurdering(MORS_AKTIVITET_GODKJENT)
+                .build());
         var grunnlag = basicGrunnlagFar(fødselsdato)
             .rettOgOmsorg(bareFarRett())
             .søknad(søknad)
@@ -1287,10 +1335,14 @@ class OrkestreringTest extends FastsettePerioderRegelOrkestreringTestBase {
         var fødselsdato = LocalDate.of(2026, 6, 10);
         var mottattDato = fødselsdato.plusWeeks(40);
 
-        var periode1 = forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(16).minusDays(1),
-            null, false, mottattDato, mottattDato, null, null, null);
-        var periode2 = forVanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(40), fødselsdato.plusWeeks(41).minusDays(1),
-            null, false, mottattDato, mottattDato, null, null, null);
+        var periode1 = OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(6), fødselsdato.plusWeeks(16).minusDays(1))
+            .medSenestMottattDato(mottattDato)
+            .medTidligstMottattDato(mottattDato)
+            .build();
+        var periode2 = OppgittPeriode.vanligPeriode(FORELDREPENGER, fødselsdato.plusWeeks(40), fødselsdato.plusWeeks(41).minusDays(1))
+            .medSenestMottattDato(mottattDato)
+            .medTidligstMottattDato(mottattDato)
+            .build();
 
         var grunnlag = basicGrunnlagFar(fødselsdato)
             .rettOgOmsorg(bareFarRett())
